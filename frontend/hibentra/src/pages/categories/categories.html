@@ -1,0 +1,176 @@
+
+<section class="manage-page">
+
+  <header class="manage-header">
+    <div>
+      <p class="manage-eyebrow">HIBAKEZELÉS</p>
+      <h1>Hibakategóriák</h1>
+      <p>A hibabejelentések kategóriáinak kezelése.</p>
+    </div>
+
+    @if (isAdmin()) {
+      <button
+        type="button"
+        class="manage-btn manage-btn-primary"
+        (click)="startCreate()">
+        + Új kategória
+      </button>
+    }
+  </header>
+
+  @if (error()) {
+    <div class="manage-alert manage-alert-error" role="alert">
+      {{ error() }}
+    </div>
+  }
+
+  @if (success()) {
+    <div class="manage-alert manage-alert-success" role="status">
+      {{ success() }}
+    </div>
+  }
+
+  @if (formOpen() && isAdmin()) {
+    <section class="manage-panel manage-form-panel">
+      <h2>
+        {{ editingId() === null ? 'Új kategória' : 'Kategória módosítása' }}
+      </h2>
+
+      <form [formGroup]="form" (ngSubmit)="saveCategory()">
+
+        <div class="manage-form-grid">
+          <label class="manage-field manage-full">
+            <span>Kategória neve *</span>
+            <input
+              type="text"
+              formControlName="name"
+              placeholder="Például: Informatikai hiba">
+          </label>
+
+          <label class="manage-field manage-full">
+            <span>Leírás</span>
+            <textarea
+              rows="3"
+              formControlName="description"
+              placeholder="Milyen hibák tartoznak ide?">
+            </textarea>
+          </label>
+        </div>
+
+        <div class="manage-actions">
+          <button
+            type="submit"
+            class="manage-btn manage-btn-primary"
+            [disabled]="saving()">
+            {{ saving() ? 'Mentés...' : 'Mentés' }}
+          </button>
+
+          <button
+            type="button"
+            class="manage-btn manage-btn-light"
+            (click)="cancelForm()">
+            Mégse
+          </button>
+        </div>
+      </form>
+    </section>
+  }
+
+  @if (selectedCategory(); as category) {
+    <section class="manage-panel manage-details">
+      <div class="manage-panel-heading">
+        <h2>Kategória részletei</h2>
+        <button
+          class="manage-btn manage-btn-light"
+          type="button"
+          (click)="selectedCategory.set(null)">
+          Bezárás
+        </button>
+      </div>
+
+      <p><strong>Név:</strong> {{ category.name }}</p>
+      <p><strong>Leírás:</strong> {{ category.description || 'Nincs leírás' }}</p>
+      <p>
+        <strong>Állapot:</strong>
+        {{ category.isActive ? 'Aktív' : 'Inaktív' }}
+      </p>
+    </section>
+  }
+
+  <section class="manage-panel">
+    <div class="manage-panel-heading">
+      <h2>Kategóriák listája</h2>
+      <span class="manage-count">
+        {{ categories().length }} kategória
+      </span>
+    </div>
+
+    @if (loading()) {
+      <div class="manage-empty">Kategóriák betöltése...</div>
+    } @else {
+      <div class="manage-table-wrap">
+        <table class="manage-table">
+          <thead>
+            <tr>
+              <th>Név</th>
+              <th>Leírás</th>
+              <th>Állapot</th>
+              <th>Műveletek</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (category of categories(); track category.id) {
+              <tr>
+                <td><strong>{{ category.name }}</strong></td>
+                <td class="category-description">
+                  {{ category.description || '—' }}
+                </td>
+                <td>
+                  <span
+                    class="manage-status"
+                    [class.manage-inactive]="!category.isActive">
+                    {{ category.isActive ? 'Aktív' : 'Inaktív' }}
+                  </span>
+                </td>
+                <td>
+                  <div class="manage-row-actions">
+                    <button
+                      type="button"
+                      (click)="viewCategory(category)">
+                      Részletek
+                    </button>
+
+                    @if (isAdmin()) {
+                      <button
+                        type="button"
+                        (click)="startEdit(category)">
+                        Szerkesztés
+                      </button>
+
+                      @if (category.isActive) {
+                        <button
+                          type="button"
+                          class="manage-danger-text"
+                          [disabled]="saving()"
+                          (click)="deactivateCategory(category)">
+                          Deaktiválás
+                        </button>
+                      }
+                    }
+                  </div>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="4" class="manage-empty">
+                  Még nem található hibakategória.
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</section>

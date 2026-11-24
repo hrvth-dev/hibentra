@@ -9,9 +9,16 @@ import {
 } from '../auth/aurh.guard';
 
 import { AuthPage } from '../pages/auth/auth';
-import { DashboardLayout } from '../layout/dashboard-layout/dashboard-layout';
+
+import { DashboardLayout } from '../layouts/dashboard-layout/dashboard-layouts';
 import { DashboardHome } from '../pages/dashboard-home/dashboard-home';
-import { PlaceholderPage } from '../pages/placeholder/placeholder';
+
+import { RoomsPage } from '../pages/rooms/rooms';
+import { CategoriesPage } from '../pages/categories/categories';
+import { TicketsPage } from '../pages/tickets/tickets';
+import { AssignedTicketsPage } from '../pages/assigned-tickets/assigned-tickets';
+import { UsersPage } from '../pages/users/users';
+
 import { ProfilePage } from '../pages/profile/profile';
 
 export const routes: Routes = [
@@ -39,50 +46,30 @@ export const routes: Routes = [
       },
 
       {
-        path: 'tickets',
-        component: PlaceholderPage,
-        data: {
-          title: 'Hibajegyek',
-          description: 'Hibabejelentések megtekintése és kezelése.'
-        }
-      },
-
-      {
         path: 'rooms',
-        component: PlaceholderPage,
-        data: {
-          title: 'Helyiségek',
-          description: 'Intézményi termek és helyiségek nyilvántartása.'
-        }
+        component: RoomsPage
       },
 
       {
         path: 'categories',
-        component: PlaceholderPage,
-        data: {
-          title: 'Kategóriák',
-          description: 'Hibakategóriák áttekintése.'
-        }
+        component: CategoriesPage
+      },
+
+      {
+        path: 'tickets',
+        component: TicketsPage
       },
 
       {
         path: 'assigned',
-        component: PlaceholderPage,
-        canActivate: [staffGuard],
-        data: {
-          title: 'Kiosztott feladatok',
-          description: 'Karbantartói feladatok és javítások.'
-        }
+        component: AssignedTicketsPage,
+        canActivate: [staffGuard]
       },
 
       {
         path: 'users',
-        component: PlaceholderPage,
-        canActivate: [adminGuard],
-        data: {
-          title: 'Felhasználók kezelése',
-          description: 'Felhasználók és szerepkörök adminisztrációja.'
-        }
+        component: UsersPage,
+        canActivate: [adminGuard]
       },
 
       {

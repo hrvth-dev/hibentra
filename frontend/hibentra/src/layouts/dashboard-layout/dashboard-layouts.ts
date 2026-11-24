@@ -12,11 +12,11 @@ interface NavigationItem {
 }
 
 @Component({
-  selector: 'app-dashboard-layout',
+  selector: 'app-dashboard-layouts',
   standalone: true,
   imports: [RouterOutlet, RouterLink, RouterLinkActive],
-  templateUrl: './dashboard-layout.html',
-  styleUrl: './dashboard-layout.css'
+  templateUrl: './dashboard-layouts.html',
+  styleUrl: './dashboard-layouts.css'
 })
 export class DashboardLayout {
   readonly auth = inject(AuthService);

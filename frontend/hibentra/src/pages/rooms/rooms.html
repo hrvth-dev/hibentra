@@ -1,0 +1,187 @@
+
+<section class="manage-page">
+
+  <header class="manage-header">
+    <div>
+      <p class="manage-eyebrow">INTÉZMÉNYI NYILVÁNTARTÁS</p>
+      <h1>Helyiségek</h1>
+      <p>Az intézmény épületei és termei.</p>
+    </div>
+
+    @if (isAdmin()) {
+      <button
+        class="manage-btn manage-btn-primary"
+        type="button"
+        (click)="startCreate()">
+        + Új helyiség
+      </button>
+    }
+  </header>
+
+  @if (error()) {
+    <div class="manage-alert manage-alert-error" role="alert">
+      {{ error() }}
+    </div>
+  }
+
+  @if (success()) {
+    <div class="manage-alert manage-alert-success" role="status">
+      {{ success() }}
+    </div>
+  }
+
+  @if (formOpen() && isAdmin()) {
+    <section class="manage-panel manage-form-panel">
+      <h2>
+        {{ editingId() === null ? 'Új helyiség' : 'Helyiség módosítása' }}
+      </h2>
+
+      <form [formGroup]="form" (ngSubmit)="saveRoom()">
+        <div class="manage-form-grid">
+
+          <label class="manage-field">
+            <span>Épület neve *</span>
+            <input
+              type="text"
+              formControlName="building"
+              placeholder="Például: A épület">
+          </label>
+
+          <label class="manage-field">
+            <span>Teremszám *</span>
+            <input
+              type="text"
+              formControlName="roomNumber"
+              placeholder="Például: 204">
+          </label>
+
+          <label class="manage-field">
+            <span>Emelet</span>
+            <input
+              type="number"
+              step="1"
+              formControlName="floor"
+              placeholder="Például: 2">
+          </label>
+
+          <label class="manage-field manage-full">
+            <span>Leírás</span>
+            <textarea
+              formControlName="description"
+              rows="3"
+              placeholder="Például: Informatikai szaktanterem">
+            </textarea>
+          </label>
+
+        </div>
+
+        <div class="manage-actions">
+          <button
+            type="submit"
+            class="manage-btn manage-btn-primary"
+            [disabled]="saving()">
+            {{ saving() ? 'Mentés...' : 'Mentés' }}
+          </button>
+
+          <button
+            type="button"
+            class="manage-btn manage-btn-light"
+            (click)="cancelForm()">
+            Mégse
+          </button>
+        </div>
+      </form>
+    </section>
+  }
+
+  @if (selectedRoom(); as room) {
+    <section class="manage-panel manage-details">
+      <div class="manage-panel-heading">
+        <h2>Helyiség részletei</h2>
+        <button
+          class="manage-btn manage-btn-light"
+          type="button"
+          (click)="selectedRoom.set(null)">
+          Bezárás
+        </button>
+      </div>
+
+      <p><strong>Épület:</strong> {{ room.building }}</p>
+      <p><strong>Terem:</strong> {{ room.roomNumber }}</p>
+      <p><strong>Emelet:</strong> {{ room.floor ?? 'Nincs megadva' }}</p>
+      <p><strong>Leírás:</strong> {{ room.description || 'Nincs megadva' }}</p>
+      <p><strong>Állapot:</strong> {{ room.isActive ? 'Aktív' : 'Inaktív' }}</p>
+    </section>
+  }
+
+  <section class="manage-panel">
+    <div class="manage-panel-heading">
+      <h2>Helyiségek listája</h2>
+      <span class="manage-count">{{ rooms().length }} helyiség</span>
+    </div>
+
+    @if (loading()) {
+      <div class="manage-empty">Helyiségek betöltése...</div>
+    } @else {
+      <div class="manage-table-wrap">
+        <table class="manage-table">
+          <thead>
+            <tr>
+              <th>Épület</th>
+              <th>Terem</th>
+              <th>Emelet</th>
+              <th>Állapot</th>
+              <th>Műveletek</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (room of rooms(); track room.id) {
+              <tr>
+                <td>{{ room.building }}</td>
+                <td><strong>{{ room.roomNumber }}</strong></td>
+                <td>{{ room.floor ?? '—' }}</td>
+                <td>
+                  <span
+                    class="manage-status"
+                    [class.manage-inactive]="!room.isActive">
+                    {{ room.isActive ? 'Aktív' : 'Inaktív' }}
+                  </span>
+                </td>
+                <td>
+                  <div class="manage-row-actions">
+                    <button type="button" (click)="viewRoom(room)">
+                      Részletek
+                    </button>
+
+                    @if (isAdmin()) {
+                      <button type="button" (click)="startEdit(room)">
+                        Szerkesztés
+                      </button>
+
+                      @if (room.isActive) {
+                        <button
+                          type="button"
+                          class="manage-danger-text"
+                          [disabled]="saving()"
+                          (click)="deactivateRoom(room)">
+                          Deaktiválás
+                        </button>
+                      }
+                    }
+                  </div>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="5" class="manage-empty">
+                  Még nem található helyiség.
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</section>

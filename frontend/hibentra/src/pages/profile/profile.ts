@@ -1,54 +1,85 @@
-import { Component, inject } from '@angular/core';
+
+import {
+  Component,
+  computed,
+  inject
+} from '@angular/core';
+
+import { RouterLink } from '@angular/router';
 
 import { AuthService } from '../../auth/auth.service';
-
 
 @Component({
   selector: 'app-profile',
   standalone: true,
-  template: `
-    <section class="simple-page">
-      <div class="page-heading">
-        <p class="section-label">FIÓKKEZELÉS</p>
-        <h1>Profilom</h1>
-        <p>A bejelentkezett fiókod adatai.</p>
-      </div>
-
-      @if (auth.user(); as user) {
-        <div class="profile-card">
-          <div class="profile-avatar">
-            {{ user.username.charAt(0).toUpperCase() }}
-          </div>
-
-          <h2>{{ user.username }}</h2>
-          <p>{{ user.email }}</p>
-
-          <div class="profile-fields">
-            <div>
-              <span>Felhasználónév</span>
-              <strong>{{ user.username }}</strong>
-            </div>
-
-            <div>
-              <span>E-mail-cím</span>
-              <strong>{{ user.email }}</strong>
-            </div>
-
-            <div>
-              <span>Szerepkör</span>
-              <strong>{{ user.role }}</strong>
-            </div>
-
-            <div>
-              <span>Fiók állapota</span>
-              <strong>{{ user.isActive ? 'Aktív' : 'Inaktív' }}</strong>
-            </div>
-          </div>
-        </div>
-      }
-    </section>
-  `
+  imports: [RouterLink],
+  templateUrl: './profile.html',
+  styleUrl: './profile.css'
 })
 export class ProfilePage {
-  readonly auth = inject(AuthService);
+  private readonly auth = inject(AuthService);
+
+  // Bejelentkezett felhasználó adatai
+  readonly user = this.auth.user;
+
+  // Megjelenítendő felhasználónév
+  readonly displayName = computed(() => {
+    return this.user()?.username ?? 'Felhasználó';
+  });
+
+  // Profilkép helyett monogram
+  readonly initials = computed(() => {
+    const username = this.user()?.username?.trim() ?? '';
+
+    if (!username) {
+      return '?';
+    }
+
+    const parts = username.split(/[\s_-]+/).filter(Boolean);
+
+    if (parts.length >= 2) {
+      return (
+        parts[0].charAt(0) +
+        parts[1].charAt(0)
+      ).toUpperCase();
+    }
+
+    return username.substring(0, 2).toUpperCase();
+  });
+
+  // Szerepkör magyar megnevezése
+  readonly roleLabel = computed(() => {
+    const role = this.user()?.role;
+
+    switch (role) {
+      case 'ADMIN':
+        return 'Adminisztrátor';
+
+      case 'TECHNICIAN':
+        return 'Karbantartó';
+
+      case 'USER':
+        return 'Felhasználó';
+
+      default:
+        return 'Ismeretlen';
+    }
+  });
+
+  // Szerepkör leírása
+  readonly roleDescription = computed(() => {
+    switch (this.user()?.role) {
+      case 'ADMIN':
+        return 'Hozzáférés az intézmény és a felhasználók kezeléséhez.';
+
+      case 'TECHNICIAN':
+        return 'Hozzáférés a kiosztott karbantartási feladatokhoz.';
+
+      case 'USER':
+        return 'Hibabejelentések létrehozása és nyomon követése.';
+
+      default:
+        return 'Nincs elérhető szerepkörinformáció.';
+    }
+  });
 }

@@ -1,0 +1,560 @@
+
+:host {
+  display: block;
+  width: 100%;
+  min-width: 0;
+
+  --profile-primary: #5865d8;
+  --profile-primary-dark: #4654c5;
+  --profile-text: #24314d;
+  --profile-muted: #8390a5;
+  --profile-border: #e5e9f2;
+}
+
+/* ==================================
+   PROFIL OLDAL
+   ================================== */
+
+.profile-page {
+  width: 100%;
+  max-width: 1150px;
+  margin: 0 auto;
+  padding-bottom: 35px;
+}
+
+/* ==================================
+   FEJLÉC
+   ================================== */
+
+.profile-page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 22px;
+  margin-bottom: 29px;
+}
+
+.profile-eyebrow {
+  margin: 0 0 9px;
+  color: var(--profile-primary);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.profile-page-header h1 {
+  margin: 0 0 8px;
+  color: var(--profile-text);
+  font-size: clamp(27px, 3vw, 34px);
+  font-weight: 800;
+  letter-spacing: -1px;
+}
+
+.profile-page-header p:last-child {
+  margin: 0;
+  color: var(--profile-muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* VISSZA GOMB */
+
+.profile-back-btn {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  min-height: 43px;
+  padding: 11px 17px;
+  border: 1px solid #dfe5f1;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #5162bf;
+  font-size: 13px;
+  font-weight: 750;
+  text-decoration: none;
+  transition:
+    background .2s ease,
+    border-color .2s ease,
+    transform .2s ease;
+}
+
+.profile-back-btn:hover {
+  background: #f4f6ff;
+  border-color: #bfc8f3;
+  transform: translateY(-1px);
+}
+
+/* ==================================
+   PROFIL HERO
+   ================================== */
+
+.profile-hero {
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 23px;
+  min-height: 220px;
+  border: 1px solid #dfe4f6;
+  border-radius: 17px;
+  background: #ffffff;
+  box-shadow: 0 6px 25px rgba(25, 39, 75, .045);
+}
+
+.profile-hero-background {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 125px;
+  background: linear-gradient(
+    115deg,
+    #172343 0%,
+    #34447f 55%,
+    #6471da 100%
+  );
+}
+
+.profile-hero-background::before {
+  content: "";
+  position: absolute;
+  width: 200px;
+  height: 200px;
+  right: 7%;
+  top: -100px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .08);
+}
+
+.profile-hero-background::after {
+  content: "";
+  position: absolute;
+  width: 140px;
+  height: 140px;
+  right: 20%;
+  top: 45px;
+  border: 1px solid rgba(255, 255, 255, .12);
+  border-radius: 50%;
+}
+
+.profile-hero-content {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 23px;
+  min-height: 220px;
+  padding: 65px 30px 27px;
+}
+
+/* PROFIL AVATAR */
+
+.profile-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 92px;
+  width: 92px;
+  height: 92px;
+
+  border: 5px solid #ffffff;
+  border-radius: 23px;
+
+  background: #e9edff;
+  color: var(--profile-primary);
+
+  font-size: 29px;
+  font-weight: 850;
+  letter-spacing: 1px;
+
+  box-shadow: 0 5px 18px rgba(26, 39, 81, .11);
+}
+
+/* FELHASZNÁLÓ NEVE */
+
+.profile-identity {
+  min-width: 0;
+  padding-bottom: 3px;
+}
+
+.profile-identity h2 {
+  margin: 0 0 5px;
+  color: #24314d;
+  font-size: 23px;
+  font-weight: 800;
+  letter-spacing: -.6px;
+  overflow-wrap: anywhere;
+}
+
+.profile-identity > p {
+  margin: 0 0 11px;
+  color: #8390a5;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+/* SZEREPKÖRJELZŐ */
+
+.profile-role-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #eff1f6;
+  color: #65748b;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.profile-role-badge.role-admin {
+  color: #7451b5;
+  background: #f0eaff;
+}
+
+.profile-role-badge.role-technician {
+  color: #416fbd;
+  background: #e8f1ff;
+}
+
+.profile-role-badge.role-user {
+  color: #2a8961;
+  background: #e7f8ef;
+}
+
+/* ==================================
+   KÁRTYÁK
+   ================================== */
+
+.profile-card {
+  min-width: 0;
+  padding: 27px;
+  margin-bottom: 23px;
+  border: 1px solid var(--profile-border);
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 6px 25px rgba(25, 39, 75, .045);
+}
+
+.profile-card-header {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 27px;
+}
+
+.profile-section-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: #eef0ff;
+  color: var(--profile-primary);
+  font-size: 21px;
+  font-weight: 800;
+}
+
+.profile-card-header h3 {
+  margin: 0 0 5px;
+  color: #283754;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.profile-card-header p {
+  margin: 0;
+  color: #8b98ac;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* ==================================
+   FIÓKADATOK
+   ================================== */
+
+.profile-info-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 17px;
+}
+
+.profile-info-item {
+  min-width: 0;
+  padding: 19px;
+  border: 1px solid #edf0f7;
+  border-radius: 11px;
+  background: #f9faff;
+  transition:
+    border-color .2s ease,
+    background .2s ease;
+}
+
+.profile-info-item:hover {
+  border-color: #dce2fa;
+  background: #f6f8ff;
+}
+
+.profile-field-label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 12px;
+  color: #8b98aa;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.profile-field-icon {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: #edf0ff;
+  color: var(--profile-primary);
+  font-size: 12px;
+}
+
+.profile-field-value {
+  color: #293956;
+  font-size: 14px;
+  font-weight: 750;
+  overflow-wrap: anywhere;
+}
+
+/* ==================================
+   JOGOSULTSÁG PANEL
+   ================================== */
+
+.profile-permission-panel {
+  display: flex;
+  align-items: center;
+  gap: 17px;
+  padding: 20px;
+  margin-bottom: 23px;
+  border: 1px solid #e4e8ff;
+  border-radius: 12px;
+  background: linear-gradient(
+    120deg,
+    #f3f5ff 0%,
+    #fafbff 100%
+  );
+}
+
+.profile-permission-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 54px;
+  width: 54px;
+  height: 54px;
+  border-radius: 14px;
+  color: #ffffff;
+  background: var(--profile-primary);
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.profile-permission-content h4 {
+  margin: 0 0 6px;
+  color: #293956;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.profile-permission-content p {
+  margin: 0;
+  color: #7887a0;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+/* ELÉRHETŐ JOGOSULTSÁGOK */
+
+.profile-capabilities {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px;
+}
+
+.profile-capability {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 14px 15px;
+  border: 1px solid #edf0f6;
+  border-radius: 10px;
+  color: #52617a;
+  background: #ffffff;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.capability-check {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex: 0 0 23px;
+  width: 23px;
+  height: 23px;
+  border-radius: 8px;
+  background: #e7f8ef;
+  color: #26865f;
+  font-size: 13px;
+  font-weight: 850;
+}
+
+/* ==================================
+   FIÓKINFORMÁCIÓS DOBOZ
+   ================================== */
+
+.profile-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 15px;
+  padding: 20px;
+  border: 1px solid #e4e9f5;
+  border-radius: 12px;
+  background: #f8faff;
+}
+
+.profile-notice-icon {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex: 0 0 27px;
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  background: #e7ebff;
+  color: #596bd0;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.profile-notice strong {
+  display: block;
+  margin-bottom: 6px;
+  color: #40516c;
+  font-size: 13px;
+}
+
+.profile-notice p {
+  margin: 0;
+  color: #8190a6;
+  font-size: 12px;
+  line-height: 1.75;
+}
+
+/* ==================================
+   ÜRES ÁLLAPOT
+   ================================== */
+
+.profile-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 370px;
+  padding: 35px;
+  border: 1px solid var(--profile-border);
+  border-radius: 16px;
+  background: #ffffff;
+  text-align: center;
+}
+
+.profile-empty-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 68px;
+  height: 68px;
+  margin-bottom: 20px;
+  border-radius: 17px;
+  background: #fff0f2;
+  color: #c94b62;
+  font-size: 26px;
+  font-weight: 800;
+}
+
+.profile-empty h2 {
+  margin: 0 0 10px;
+  font-size: 20px;
+  color: #293956;
+}
+
+.profile-empty p {
+  margin: 0 0 22px;
+  color: #8491a5;
+  font-size: 13px;
+}
+
+/* ==================================
+   RESPONSIVE
+   ================================== */
+
+@media (max-width: 800px) {
+  .profile-page-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .profile-card {
+    padding: 21px;
+  }
+
+  .profile-hero-content {
+    padding-inline: 22px;
+  }
+
+  .profile-info-grid,
+  .profile-capabilities {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 520px) {
+  .profile-page-header h1 {
+    font-size: 27px;
+  }
+
+  .profile-hero-content {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 13px;
+    padding: 65px 18px 23px;
+  }
+
+  .profile-avatar {
+    flex-basis: auto;
+    width: 82px;
+    height: 82px;
+    font-size: 25px;
+  }
+
+  .profile-hero {
+    min-height: 265px;
+  }
+
+  .profile-card {
+    padding: 17px;
+  }
+
+  .profile-info-item {
+    padding: 16px;
+  }
+
+  .profile-permission-panel {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .profile-notice {
+    padding: 16px;
+  }
+
+  .profile-back-btn {
+    width: 100%;
+  }
+}

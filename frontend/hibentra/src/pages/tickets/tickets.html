@@ -1,0 +1,315 @@
+
+<section class="manage-page">
+
+  <header class="manage-header">
+    <div>
+      <p class="manage-eyebrow">HIBABEJELENTÉSEK</p>
+      <h1>Hibajegyek</h1>
+      <p>Bejelentett problémák és javítási folyamatok.</p>
+    </div>
+
+    <button
+      type="button"
+      class="manage-btn manage-btn-primary"
+      (click)="startCreate()">
+      + Új hibabejelentés
+    </button>
+  </header>
+
+  @if (error()) {
+    <div class="manage-alert manage-alert-error" role="alert">
+      {{ error() }}
+    </div>
+  }
+
+  @if (success()) {
+    <div class="manage-alert manage-alert-success" role="status">
+      {{ success() }}
+    </div>
+  }
+
+  <!-- HIBABEJELENTŐ ŰRLAP -->
+
+  @if (formOpen()) {
+    <section class="manage-panel manage-form-panel">
+
+      <h2>
+        {{ editingId() === null
+          ? 'Új hibabejelentés'
+          : 'Hibajegy szerkesztése' }}
+      </h2>
+
+      <form [formGroup]="form" (ngSubmit)="saveTicket()">
+
+        <div class="manage-form-grid">
+
+          <label class="manage-field manage-full">
+            <span>Hiba címe *</span>
+            <input
+              type="text"
+              formControlName="title"
+              placeholder="Például: Nem működik a projektor">
+          </label>
+
+          <label class="manage-field manage-full">
+            <span>Hiba részletes leírása *</span>
+            <textarea
+              rows="5"
+              formControlName="description"
+              placeholder="Írd le, mi a probléma...">
+            </textarea>
+          </label>
+
+          <label class="manage-field">
+            <span>Helyiség *</span>
+
+            <select formControlName="roomId">
+              <option [ngValue]="null">
+                Válassz helyiséget
+              </option>
+
+              @for (room of activeRooms(); track room.id) {
+                <option [ngValue]="room.id">
+                  {{ room.building }} – {{ room.roomNumber }}
+                </option>
+              }
+            </select>
+          </label>
+
+          <label class="manage-field">
+            <span>Hibakategória *</span>
+
+            <select formControlName="categoryId">
+              <option [ngValue]="null">
+                Válassz kategóriát
+              </option>
+
+              @for (category of activeCategories(); track category.id) {
+                <option [ngValue]="category.id">
+                  {{ category.name }}
+                </option>
+              }
+            </select>
+          </label>
+
+        </div>
+
+        <div class="manage-actions">
+          <button
+            type="submit"
+            class="manage-btn manage-btn-primary"
+            [disabled]="saving()">
+            {{ saving()
+              ? 'Mentés...'
+              : editingId() === null
+                ? 'Hiba bejelentése'
+                : 'Módosítás mentése' }}
+          </button>
+
+          <button
+            type="button"
+            class="manage-btn manage-btn-light"
+            (click)="cancelForm()">
+            Mégse
+          </button>
+        </div>
+
+      </form>
+    </section>
+  }
+
+  <!-- KIVÁLASZTOTT HIBAJEGY RÉSZLETEI -->
+
+  @if (selectedTicket(); as ticket) {
+    <section class="manage-panel manage-details">
+
+      <div class="manage-panel-heading">
+        <h2>#{{ ticket.id }} – {{ ticket.title }}</h2>
+
+        <button
+          type="button"
+          class="manage-btn manage-btn-light"
+          (click)="selectedTicket.set(null)">
+          Bezárás
+        </button>
+      </div>
+
+      <p>{{ ticket.description }}</p>
+
+      <div class="ticket-detail-grid">
+        <div>
+          <span>Helyiség</span>
+          <strong>
+            {{ ticket.room?.building || '—' }} –
+            {{ ticket.room?.roomNumber || '—' }}
+          </strong>
+        </div>
+
+        <div>
+          <span>Kategória</span>
+          <strong>{{ ticket.category?.name || '—' }}</strong>
+        </div>
+
+        <div>
+          <span>Bejelentő</span>
+          <strong>{{ ticket.reporter?.username || '—' }}</strong>
+        </div>
+
+        <div>
+          <span>Karbantartó</span>
+          <strong>{{ ticket.technician?.username || 'Nincs kiosztva' }}</strong>
+        </div>
+
+        <div>
+          <span>Állapot</span>
+          <strong>{{ statusLabels[ticket.status] }}</strong>
+        </div>
+
+        <div>
+          <span>Prioritás</span>
+          <strong>{{ priorityLabels[ticket.priority] }}</strong>
+        </div>
+      </div>
+    </section>
+  }
+
+  <!-- HIBAJEGYEK LISTÁJA -->
+
+  <section class="manage-panel">
+
+    <div class="manage-panel-heading">
+      <h2>Hibajegyek listája</h2>
+      <span class="manage-count">
+        {{ tickets().length }} hibajegy
+      </span>
+    </div>
+
+    @if (loading()) {
+      <div class="manage-empty">Hibajegyek betöltése...</div>
+    } @else {
+
+      <div class="manage-table-wrap">
+        <table class="manage-table ticket-table">
+
+          <thead>
+            <tr>
+              <th>Hibajegy</th>
+              <th>Helyiség</th>
+              <th>Állapot</th>
+              <th>Prioritás</th>
+              <th>Bejelentve</th>
+              <th>Műveletek</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (ticket of tickets(); track ticket.id) {
+              <tr>
+                <td>
+                  <strong>{{ ticket.title }}</strong>
+                  <small>
+                    #{{ ticket.id }} ·
+                    {{ ticket.category?.name || '—' }}
+                  </small>
+                </td>
+
+                <td>
+                  {{ ticket.room?.building || '—' }}
+                  –
+                  {{ ticket.room?.roomNumber || '—' }}
+                </td>
+
+                <td>
+                  <span class="manage-status ticket-status"
+                    [class.ticket-progress]="ticket.status === 'IN_PROGRESS'"
+                    [class.ticket-resolved]="ticket.status === 'RESOLVED'"
+                    [class.ticket-closed]="ticket.status === 'CLOSED'">
+                    {{ statusLabels[ticket.status] }}
+                  </span>
+                </td>
+
+                <td>
+                  @if (canChangePriority(ticket)) {
+                    <select
+                      class="manage-select-small"
+                      #prioritySelect
+                      [value]="ticket.priority"
+                      [disabled]="saving()"
+                      (change)="changePriority(ticket, prioritySelect.value)">
+
+                      <option value="LOW">Alacsony</option>
+                      <option value="MEDIUM">Közepes</option>
+                      <option value="HIGH">Magas</option>
+                      <option value="CRITICAL">Kritikus</option>
+                    </select>
+                  } @else {
+                    {{ priorityLabels[ticket.priority] }}
+                  }
+                </td>
+
+                <td>
+                  {{ ticket.createdAt | date:'yyyy.MM.dd.' }}
+                </td>
+
+                <td>
+                  <div class="manage-row-actions">
+                    <button
+                      type="button"
+                      (click)="viewTicket(ticket)">
+                      Részletek
+                    </button>
+
+                    @if (canEditTicket(ticket)) {
+                      <button
+                        type="button"
+                        (click)="startEdit(ticket)">
+                        Szerkesztés
+                      </button>
+                    }
+
+                    @if (nextStatus(ticket)) {
+                      <button
+                        type="button"
+                        [disabled]="saving()"
+                        (click)="changeStatus(ticket)">
+                        {{ statusActionLabel(ticket) }}
+                      </button>
+                    }
+                  </div>
+
+                  @if (canAssign(ticket)) {
+                    <label class="ticket-assign">
+                      <span>Karbantartó:</span>
+
+                      <select
+                        #technicianSelect
+                        [value]="ticket.assignedTo ?? ''"
+                        [disabled]="saving()"
+                        (change)="assignTicket(ticket, technicianSelect.value)">
+
+                        <option value="">Nincs kiosztva</option>
+
+                        @for (tech of technicians(); track tech.id) {
+                          <option [value]="tech.id">
+                            {{ tech.username }}
+                          </option>
+                        }
+                      </select>
+                    </label>
+                  }
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="6" class="manage-empty">
+                  Még nincsenek hibajegyek.
+                </td>
+              </tr>
+            }
+          </tbody>
+
+        </table>
+      </div>
+    }
+  </section>
+</section>

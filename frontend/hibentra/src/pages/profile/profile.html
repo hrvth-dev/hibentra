@@ -1,0 +1,249 @@
+
+<section class="profile-page">
+
+  <!-- OLDAL FEJLÉCE -->
+
+  <header class="profile-page-header">
+    <div>
+      <p class="profile-eyebrow">
+        FIÓKBEÁLLÍTÁSOK
+      </p>
+
+      <h1>Profilom</h1>
+
+      <p>
+        Tekintsd át a Hibentra-fiókodhoz
+        tartozó adatokat és jogosultságokat.
+      </p>
+    </div>
+
+    <a
+      routerLink="/dashboard"
+      class="profile-back-btn">
+      ← Vissza az áttekintéshez
+    </a>
+  </header>
+
+  @if (user(); as profile) {
+
+    <!-- FŐ PROFILKÁRTYA -->
+
+    <div class="profile-hero">
+
+      <div class="profile-hero-background"></div>
+
+      <div class="profile-hero-content">
+
+        <div class="profile-avatar">
+          {{ initials() }}
+        </div>
+
+        <div class="profile-identity">
+          <h2>{{ displayName() }}</h2>
+
+          <p>{{ profile.email }}</p>
+
+          <span
+            class="profile-role-badge"
+            [class.role-admin]="profile.role === 'ADMIN'"
+            [class.role-technician]="profile.role === 'TECHNICIAN'"
+            [class.role-user]="profile.role === 'USER'">
+
+            {{ roleLabel() }}
+          </span>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- FIÓKADATOK -->
+
+    <div class="profile-card">
+
+      <div class="profile-card-header">
+        <div class="profile-section-icon">
+          <span aria-hidden="true">◈</span>
+        </div>
+
+        <div>
+          <h3>Fiókadatok</h3>
+          <p>A profilodhoz tartozó alapvető információk.</p>
+        </div>
+      </div>
+
+      <div class="profile-info-grid">
+
+        <div class="profile-info-item">
+          <div class="profile-field-label">
+            <span class="profile-field-icon" aria-hidden="true">◉</span>
+            Felhasználónév
+          </div>
+
+          <div class="profile-field-value">
+            {{ profile.username }}
+          </div>
+        </div>
+
+        <div class="profile-info-item">
+          <div class="profile-field-label">
+            <span class="profile-field-icon" aria-hidden="true">✉</span>
+            E-mail-cím
+          </div>
+
+          <div class="profile-field-value">
+            {{ profile.email }}
+          </div>
+        </div>
+
+        <div class="profile-info-item">
+          <div class="profile-field-label">
+            <span class="profile-field-icon" aria-hidden="true">▣</span>
+            Felhasználói azonosító
+          </div>
+
+          <div class="profile-field-value">
+            #{{ profile.id }}
+          </div>
+        </div>
+
+        <div class="profile-info-item">
+          <div class="profile-field-label">
+            <span class="profile-field-icon" aria-hidden="true">◇</span>
+            Szerepkör
+          </div>
+
+          <div class="profile-field-value">
+            {{ roleLabel() }}
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- JOGOSULTSÁGOK -->
+
+    <div class="profile-card">
+
+      <div class="profile-card-header">
+        <div class="profile-section-icon">
+          <span aria-hidden="true">✦</span>
+        </div>
+
+        <div>
+          <h3>Jogosultságok</h3>
+          <p>A fiókodhoz rendelt szerepkör és hozzáférések.</p>
+        </div>
+      </div>
+
+      <div class="profile-permission-panel">
+
+        <div class="profile-permission-icon">
+          @switch (profile.role) {
+            @case ('ADMIN') {
+              <span aria-hidden="true">★</span>
+            }
+
+            @case ('TECHNICIAN') {
+              <span aria-hidden="true">⚙</span>
+            }
+
+            @default {
+              <span aria-hidden="true">◈</span>
+            }
+          }
+        </div>
+
+        <div class="profile-permission-content">
+          <h4>{{ roleLabel() }}</h4>
+          <p>{{ roleDescription() }}</p>
+        </div>
+
+      </div>
+
+      <!-- SZEREPKÖRFÜGGŐ JOGOSULTSÁGOK -->
+
+      <div class="profile-capabilities">
+
+        <div class="profile-capability">
+          <span class="capability-check" aria-hidden="true">✓</span>
+          Hibabejelentések megtekintése
+        </div>
+
+        <div class="profile-capability">
+          <span class="capability-check" aria-hidden="true">✓</span>
+          Új hibabejelentés létrehozása
+        </div>
+
+        @if (
+          profile.role === 'TECHNICIAN' ||
+          profile.role === 'ADMIN'
+        ) {
+          <div class="profile-capability">
+            <span class="capability-check" aria-hidden="true">✓</span>
+            Karbantartási feladatok kezelése
+          </div>
+        }
+
+        @if (profile.role === 'ADMIN') {
+          <div class="profile-capability">
+            <span class="capability-check" aria-hidden="true">✓</span>
+            Helyiségek és kategóriák adminisztrációja
+          </div>
+
+          <div class="profile-capability">
+            <span class="capability-check" aria-hidden="true">✓</span>
+            Felhasználók kezelése
+          </div>
+        }
+
+      </div>
+    </div>
+
+    <!-- FIÓKINFORMÁCIÓ -->
+
+    <div class="profile-notice">
+
+      <div class="profile-notice-icon" aria-hidden="true">
+        i
+      </div>
+
+      <div>
+        <strong>Fiókadatok módosítása</strong>
+
+        <p>
+          A felhasználói adatok módosítását jelenleg
+          az intézmény adminisztrátora végezheti el.
+          Ha változtatni szeretnél az adataidon,
+          fordulj egy adminisztrátorhoz.
+        </p>
+      </div>
+
+    </div>
+
+  } @else {
+
+    <!-- NINCS ELÉRHETŐ PROFIL -->
+
+    <div class="profile-empty">
+
+      <div class="profile-empty-icon" aria-hidden="true">
+        !
+      </div>
+
+      <h2>Nem érhetők el a profiladatok</h2>
+
+      <p>
+        A felhasználói adatok jelenleg nem tölthetők be.
+      </p>
+
+      <a
+        routerLink="/auth"
+        class="profile-back-btn">
+        Bejelentkezés
+      </a>
+
+    </div>
+
+  }
+
+</section>

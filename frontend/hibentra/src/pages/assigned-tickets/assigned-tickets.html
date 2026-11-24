@@ -1,0 +1,157 @@
+
+<section class="manage-page">
+
+  <header class="manage-header">
+    <div>
+      <p class="manage-eyebrow">KARBANTARTÁS</p>
+      <h1>Kiosztott feladatok</h1>
+
+      <p>
+        @if (auth.user()?.role === 'ADMIN') {
+          Az intézmény karbantartóinak kiosztott feladatai.
+        } @else {
+          A hozzád rendelt javítási feladatok.
+        }
+      </p>
+    </div>
+  </header>
+
+  @if (error()) {
+    <div class="manage-alert manage-alert-error" role="alert">
+      {{ error() }}
+    </div>
+  }
+
+  @if (success()) {
+    <div class="manage-alert manage-alert-success" role="status">
+      {{ success() }}
+    </div>
+  }
+
+  @if (selectedTicket(); as ticket) {
+    <section class="manage-panel manage-details">
+
+      <div class="manage-panel-heading">
+        <h2>#{{ ticket.id }} – {{ ticket.title }}</h2>
+        <button
+          type="button"
+          class="manage-btn manage-btn-light"
+          (click)="selectedTicket.set(null)">
+          Bezárás
+        </button>
+      </div>
+
+      <p>{{ ticket.description }}</p>
+      <p>
+        <strong>Helyiség:</strong>
+        {{ ticket.room?.building }} –
+        {{ ticket.room?.roomNumber }}
+      </p>
+
+      <p>
+        <strong>Bejelentő:</strong>
+        {{ ticket.reporter?.username || '—' }}
+      </p>
+
+      <p>
+        <strong>Karbantartó:</strong>
+        {{ ticket.technician?.username || '—' }}
+      </p>
+
+      <p>
+        <strong>Állapot:</strong>
+        {{ statusLabels[ticket.status] }}
+      </p>
+    </section>
+  }
+
+  <section class="manage-panel">
+
+    <div class="manage-panel-heading">
+      <h2>Feladatok listája</h2>
+      <span class="manage-count">
+        {{ tickets().length }} feladat
+      </span>
+    </div>
+
+    @if (loading()) {
+      <div class="manage-empty">
+        Feladatok betöltése...
+      </div>
+    } @else {
+
+      <div class="manage-table-wrap">
+        <table class="manage-table">
+          <thead>
+            <tr>
+              <th>Hibajegy</th>
+              <th>Helyiség</th>
+              <th>Karbantartó</th>
+              <th>Állapot</th>
+              <th>Prioritás</th>
+              <th>Műveletek</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (ticket of tickets(); track ticket.id) {
+              <tr>
+                <td>
+                  <strong>{{ ticket.title }}</strong>
+                  <small>#{{ ticket.id }}</small>
+                </td>
+
+                <td>
+                  {{ ticket.room?.building || '—' }}
+                  –
+                  {{ ticket.room?.roomNumber || '—' }}
+                </td>
+
+                <td>
+                  {{ ticket.technician?.username || '—' }}
+                </td>
+
+                <td>
+                  <span class="manage-status">
+                    {{ statusLabels[ticket.status] }}
+                  </span>
+                </td>
+
+                <td>
+                  {{ priorityLabels[ticket.priority] }}
+                </td>
+
+                <td>
+                  <div class="manage-row-actions">
+                    <button
+                      type="button"
+                      (click)="viewTicket(ticket)">
+                      Részletek
+                    </button>
+
+                    @if (nextStatus(ticket)) {
+                      <button
+                        type="button"
+                        [disabled]="saving()"
+                        (click)="changeStatus(ticket)">
+                        {{ actionLabel(ticket) }}
+                      </button>
+                    }
+                  </div>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="6" class="manage-empty">
+                  Nincs kiosztott feladat.
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+    }
+  </section>
+
+</section>

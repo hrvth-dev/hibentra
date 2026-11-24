@@ -1,0 +1,196 @@
+
+<section class="manage-page">
+
+  <header class="manage-header">
+    <div>
+      <p class="manage-eyebrow">ADMINISZTRÁCIÓ</p>
+      <h1>Felhasználók kezelése</h1>
+      <p>Felhasználói fiókok és jogosultságok kezelése.</p>
+    </div>
+
+    <button
+      type="button"
+      class="manage-btn manage-btn-primary"
+      (click)="startCreate()">
+      + Új felhasználó
+    </button>
+  </header>
+
+  @if (error()) {
+    <div class="manage-alert manage-alert-error" role="alert">
+      {{ error() }}
+    </div>
+  }
+
+  @if (success()) {
+    <div class="manage-alert manage-alert-success" role="status">
+      {{ success() }}
+    </div>
+  }
+
+  @if (formOpen()) {
+    <section class="manage-panel manage-form-panel">
+      <h2>
+        {{ editingId() === null
+          ? 'Új felhasználó létrehozása'
+          : 'Felhasználó szerkesztése' }}
+      </h2>
+
+      <form [formGroup]="form" (ngSubmit)="saveUser()">
+        <div class="manage-form-grid">
+
+          <label class="manage-field">
+            <span>Felhasználónév *</span>
+            <input
+              type="text"
+              formControlName="username"
+              autocomplete="off"
+              placeholder="Felhasználónév">
+          </label>
+
+          <label class="manage-field">
+            <span>E-mail-cím *</span>
+            <input
+              type="email"
+              formControlName="email"
+              autocomplete="off"
+              placeholder="pelda@iskola.hu">
+          </label>
+
+          @if (editingId() === null) {
+            <label class="manage-field">
+              <span>Jelszó *</span>
+              <input
+                type="password"
+                formControlName="password"
+                autocomplete="new-password"
+                placeholder="Legalább 12 karakter">
+            </label>
+          }
+
+          <label class="manage-field">
+            <span>Szerepkör *</span>
+            <select formControlName="role">
+              <option value="USER">Felhasználó</option>
+              <option value="TECHNICIAN">Karbantartó</option>
+              <option value="ADMIN">Adminisztrátor</option>
+            </select>
+          </label>
+
+        </div>
+
+        @if (editingId() === auth.user()?.id) {
+          <p class="manage-hint">
+            A saját adminisztrátori jogosultságodat nem módosíthatod.
+          </p>
+        }
+
+        <div class="manage-actions">
+          <button
+            type="submit"
+            class="manage-btn manage-btn-primary"
+            [disabled]="saving()">
+            {{ saving() ? 'Mentés...' : 'Mentés' }}
+          </button>
+
+          <button
+            type="button"
+            class="manage-btn manage-btn-light"
+            (click)="cancelForm()">
+            Mégse
+          </button>
+        </div>
+      </form>
+    </section>
+  }
+
+  <section class="manage-panel">
+    <div class="manage-panel-heading">
+      <h2>Regisztrált felhasználók</h2>
+      <span class="manage-count">
+        {{ users().length }} fiók
+      </span>
+    </div>
+
+    @if (loading()) {
+      <div class="manage-empty">
+        Felhasználók betöltése...
+      </div>
+    } @else {
+
+      <div class="manage-table-wrap">
+        <table class="manage-table">
+          <thead>
+            <tr>
+              <th>Felhasználó</th>
+              <th>E-mail</th>
+              <th>Szerepkör</th>
+              <th>Állapot</th>
+              <th>Műveletek</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (user of users(); track user.id) {
+              <tr>
+                <td>
+                  <strong>{{ user.username }}</strong>
+                  <small>#{{ user.id }}</small>
+                </td>
+
+                <td>{{ user.email }}</td>
+
+                <td>
+                  <span
+                    class="user-role"
+                    [class.user-admin]="user.role === 'ADMIN'"
+                    [class.user-technician]="user.role === 'TECHNICIAN'">
+                    {{ roleLabel(user.role) }}
+                  </span>
+                </td>
+
+                <td>
+                  <span
+                    class="manage-status"
+                    [class.manage-inactive]="!user.isActive">
+                    {{ user.isActive ? 'Aktív' : 'Inaktív' }}
+                  </span>
+                </td>
+
+                <td>
+                  <div class="manage-row-actions">
+                    <button
+                      type="button"
+                      (click)="startEdit(user)">
+                      Szerkesztés
+                    </button>
+
+                    @if (
+                      user.isActive &&
+                      user.id !== auth.user()?.id
+                    ) {
+                      <button
+                        type="button"
+                        class="manage-danger-text"
+                        [disabled]="saving()"
+                        (click)="deactivateUser(user)">
+                        Deaktiválás
+                      </button>
+                    }
+                  </div>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="5" class="manage-empty">
+                  Nem található felhasználó.
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+    }
+  </section>
+</section>
