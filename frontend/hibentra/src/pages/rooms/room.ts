@@ -13,6 +13,8 @@ import {
   Validators
 } from '@angular/forms';
 
+import { RoomQrComponent } from '../room-qr/rooms-qr';
+
 import { finalize } from 'rxjs';
 
 import { AuthService } from '../../auth/auth.service';
@@ -23,9 +25,9 @@ import { apiErrorMessage } from '../shared/api-error';
 @Component({
   selector: 'app-rooms',
   standalone: true,
-  imports: [ReactiveFormsModule],
-  templateUrl: './rooms.html',
-  styleUrl: './rooms.css'
+  imports: [ReactiveFormsModule, RoomQrComponent],
+  templateUrl: './room.html',
+  styleUrl: './room.css'
 })
 export class RoomsPage implements OnInit {
   private readonly fb = inject(FormBuilder);

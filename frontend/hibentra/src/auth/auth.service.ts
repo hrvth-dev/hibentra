@@ -1,7 +1,22 @@
 
-import { Injectable, computed, inject, signal } from '@angular/core';
+import {
+  Injectable,
+  computed,
+  inject,
+  signal
+} from '@angular/core';
+
 import { HttpClient } from '@angular/common/http';
-import { Observable, catchError, map, of, switchMap, tap, throwError } from 'rxjs';
+
+import {
+  Observable,
+  catchError,
+  map,
+  of,
+  switchMap,
+  tap,
+  throwError
+} from 'rxjs';
 
 export type UserRole = 'USER' | 'TECHNICIAN' | 'ADMIN';
 
@@ -39,14 +54,42 @@ interface RegisterPayload extends LoginPayload {
 
 const TOKEN_KEY = 'hibentra_token';
 
+
+
+function loadStoredToken(): string | null {
+  if (typeof window === 'undefined') {
+    return null;
+  }
+
+  const localToken = window.localStorage.getItem(TOKEN_KEY);
+
+  if (localToken) {
+    return localToken;
+  }
+
+
+  const sessionToken = window.sessionStorage.getItem(TOKEN_KEY);
+
+  if (sessionToken) {
+    window.localStorage.setItem(TOKEN_KEY, sessionToken);
+    window.sessionStorage.removeItem(TOKEN_KEY);
+
+    return sessionToken;
+  }
+
+  return null;
+}
+
 @Injectable({
   providedIn: 'root'
 })
 export class AuthService {
   private readonly http = inject(HttpClient);
 
+
+
   private readonly tokenState = signal<string | null>(
-    sessionStorage.getItem(TOKEN_KEY)
+    loadStoredToken()
   );
 
   readonly user = signal<User | null>(null);
@@ -55,21 +98,25 @@ export class AuthService {
     () => !!this.tokenState() && !!this.user()
   );
 
+
+
   getToken(): string | null {
     return this.tokenState();
   }
 
+
   register(data: RegisterPayload): Observable<unknown> {
     return this.http.post('/api/auth/register', data);
   }
+
 
   login(data: LoginPayload): Observable<User> {
     return this.http
       .post<LoginResponse>('/api/auth/login', data)
       .pipe(
         switchMap(response => {
-          // Elfogadjuk a token és a data.token formátumot is.
-          const token = response.token ?? response.data?.token;
+          const token =
+            response.token ?? response.data?.token;
 
           if (!token) {
             return throwError(() =>
@@ -82,6 +129,7 @@ export class AuthService {
           return this.fetchMe().pipe(
             catchError(error => {
               this.logout();
+
               return throwError(() => error);
             })
           );
@@ -89,45 +137,73 @@ export class AuthService {
       );
   }
 
+
+
   ensureUser(): Observable<User | null> {
     if (!this.getToken()) {
       return of(null);
     }
 
+
     if (this.user()) {
       return of(this.user());
     }
 
+
     return this.fetchMe().pipe(
       catchError(() => {
+    
         this.logout();
+
         return of(null);
       })
     );
   }
 
+
+
   private fetchMe(): Observable<User> {
-    return this.http.get<MeResponse>('/api/users/me').pipe(
-      map(response => {
-        const user = response.data?.user ?? response.user;
+    return this.http
+      .get<MeResponse>('/api/users/me')
+      .pipe(
+        map(response => {
+          const user =
+            response.data?.user ?? response.user;
 
-        if (!user || !user.isActive) {
-          throw new Error('Érvénytelen vagy inaktív felhasználó.');
-        }
+          if (!user || !user.isActive) {
+            throw new Error(
+              'Érvénytelen vagy inaktív felhasználó.'
+            );
+          }
 
-        return user;
-      }),
-      tap(user => this.user.set(user))
-    );
+          return user;
+        }),
+
+        tap(user => {
+          this.user.set(user);
+        })
+      );
   }
 
+
+
   private saveToken(token: string): void {
-    sessionStorage.setItem(TOKEN_KEY, token);
+    if (typeof window !== 'undefined') {
+      window.localStorage.setItem(TOKEN_KEY, token);
+
+      window.sessionStorage.removeItem(TOKEN_KEY);
+    }
+
     this.tokenState.set(token);
   }
 
+
   logout(): void {
-    sessionStorage.removeItem(TOKEN_KEY);
+    if (typeof window !== 'undefined') {
+      window.localStorage.removeItem(TOKEN_KEY);
+      window.sessionStorage.removeItem(TOKEN_KEY);
+    }
+
     this.tokenState.set(null);
     this.user.set(null);
   }

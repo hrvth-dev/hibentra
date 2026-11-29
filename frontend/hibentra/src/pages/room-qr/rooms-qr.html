@@ -1,0 +1,106 @@
+
+<!-- QR-KÓD GOMB A HELYISÉG TÁBLÁZATÁBAN -->
+
+<button
+  class="qr-open-btn"
+  type="button"
+  [disabled]="!room.isActive"
+  (click)="openQRCode()">
+  QR-kód
+</button>
+
+<!-- QR-KÓD FELUGRÓ PANEL -->
+
+@if (opened()) {
+
+  <div class="qr-modal-backdrop"></div>
+
+  <section
+    class="qr-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Helyiség QR-kódja">
+
+    <div class="qr-modal-header">
+      <div>
+        <p class="qr-eyebrow">
+          HIBENTRA · HELYISÉG
+        </p>
+
+        <h2>QR-kód generálása</h2>
+      </div>
+
+      <button
+        class="qr-close"
+        type="button"
+        aria-label="Bezárás"
+        (click)="closeQRCode()">
+        ×
+      </button>
+    </div>
+
+    @if (loading()) {
+      <div class="qr-loading">
+        QR-kód generálása...
+      </div>
+
+    } @else if (error()) {
+      <div class="qr-error" role="alert">
+        {{ error() }}
+      </div>
+
+    } @else if (qrData(); as qr) {
+
+      <div class="qr-room-info">
+        <h3>{{ qr.building }} – {{ qr.roomNumber }}</h3>
+
+        <p>
+          {{ qr.description || 'Intézményi helyiség' }}
+        </p>
+      </div>
+
+      <div class="qr-image-container">
+        <img
+          [src]="qr.qrCode"
+          alt="QR-kód a helyiség hibabejelentő űrlapjához"
+          width="280"
+          height="280">
+      </div>
+
+      <div class="qr-url">
+        <label for="qr-report-url">
+          QR-kódban található URL
+        </label>
+
+        <input
+          id="qr-report-url"
+          type="text"
+          [value]="qr.reportUrl"
+          readonly>
+      </div>
+
+      <p class="qr-description">
+        A kód beolvasásakor a felhasználónak
+        automatikusan megnyílik a helyiség
+        hibabejelentő felülete.
+      </p>
+
+      <div class="qr-actions">
+        <button
+          type="button"
+          class="qr-btn qr-primary"
+          (click)="downloadQRCode()">
+          PNG mentése
+        </button>
+
+        <button
+          type="button"
+          class="qr-btn qr-secondary"
+          (click)="printQRCode()">
+          Nyomtatás
+        </button>
+      </div>
+    }
+
+  </section>
+}

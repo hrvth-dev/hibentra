@@ -1,0 +1,234 @@
+
+:host {
+  display: inline-block;
+}
+
+/* TÁBLÁZATBAN LÉVŐ GOMB */
+
+.qr-open-btn {
+  border: 0;
+  padding: 5px 0;
+  background: transparent;
+  color: #5865d8;
+  font-size: 12px;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.qr-open-btn:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+.qr-open-btn:disabled {
+  color: #a5aec0;
+  cursor: not-allowed;
+}
+
+/* HÁTTÉR */
+
+.qr-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background: rgba(10, 20, 42, .66);
+}
+
+/* FELUGRÓ ABLAK */
+
+.qr-modal {
+  position: fixed;
+  z-index: 2001;
+
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+
+  width: min(92vw, 500px);
+  max-height: 90vh;
+  overflow-y: auto;
+
+  padding: 25px;
+  border-radius: 18px;
+  background: #ffffff;
+
+  box-shadow: 0 25px 80px rgba(10, 20, 42, .25);
+}
+
+.qr-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 15px;
+  margin-bottom: 22px;
+}
+
+.qr-eyebrow {
+  margin: 0 0 8px;
+  color: #5865d8;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.qr-modal-header h2 {
+  margin: 0;
+  color: #24314d;
+  font-size: 21px;
+}
+
+.qr-close {
+  flex-shrink: 0;
+  width: 35px;
+  height: 35px;
+  border: 0;
+  border-radius: 9px;
+  background: #f0f2f8;
+  color: #62708a;
+  font-size: 24px;
+  cursor: pointer;
+}
+
+.qr-close:hover {
+  background: #e5e9f3;
+}
+
+/* HELYISÉG INFORMÁCIÓI */
+
+.qr-room-info {
+  padding: 16px;
+  border-radius: 11px;
+  background: #f6f8ff;
+  text-align: center;
+}
+
+.qr-room-info h3 {
+  margin: 0 0 6px;
+  color: #263553;
+  font-size: 17px;
+}
+
+.qr-room-info p {
+  margin: 0;
+  color: #8793a7;
+  font-size: 12px;
+}
+
+/* QR-KÓD KÉPE */
+
+.qr-image-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 0;
+}
+
+.qr-image-container img {
+  display: block;
+  width: min(100%, 280px);
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
+  border: 1px solid #edf0f7;
+  border-radius: 11px;
+}
+
+/* URL */
+
+.qr-url {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.qr-url label {
+  color: #43516b;
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.qr-url input {
+  display: block;
+  width: 100%;
+  min-height: 43px;
+  padding: 11px 13px;
+  border: 1px solid #dfe4ee;
+  border-radius: 9px;
+  outline: none;
+  background: #f8faff;
+  color: #455675;
+  font-size: 12px;
+}
+
+/* LEÍRÁS */
+
+.qr-description {
+  margin: 16px 0 20px;
+  color: #7d8ca3;
+  font-size: 12px;
+  line-height: 1.7;
+  text-align: center;
+}
+
+/* GOMBOK */
+
+.qr-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 11px;
+}
+
+.qr-btn {
+  min-height: 44px;
+  padding: 11px 15px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 750;
+  cursor: pointer;
+  transition: background .2s;
+}
+
+.qr-primary {
+  color: #ffffff;
+  background: #5865d8;
+}
+
+.qr-primary:hover {
+  background: #4654c5;
+}
+
+.qr-secondary {
+  color: #4d5d79;
+  background: #eef1f7;
+}
+
+.qr-secondary:hover {
+  background: #e1e7f2;
+}
+
+.qr-loading,
+.qr-error {
+  padding: 30px 15px;
+  text-align: center;
+  font-size: 13px;
+}
+
+.qr-loading {
+  color: #8190a8;
+}
+
+.qr-error {
+  color: #bd4659;
+  background: #fff0f2;
+  border-radius: 9px;
+}
+
+@media (max-width: 520px) {
+  .qr-modal {
+    padding: 17px;
+  }
+
+  .qr-actions {
+    grid-template-columns: 1fr;
+  }
+}

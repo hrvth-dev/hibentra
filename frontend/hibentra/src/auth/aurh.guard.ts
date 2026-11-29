@@ -1,54 +1,145 @@
 
 import { inject } from '@angular/core';
-import { CanActivateFn, Router } from '@angular/router';
-import { map } from 'rxjs';
 
-import { AuthService } from './auth.service';
+import {
+  CanActivateFn,
+  Router
+} from '@angular/router';
+
+import {
+  catchError,
+  map,
+  of
+} from 'rxjs';
+
+import { AuthService } from '../auth/auth.service';
 
 
-export const authGuard: CanActivateFn = () => {
+
+function safeReturnUrl(value: string | null): string {
+  if (
+    value &&
+    value.startsWith('/') &&
+    !value.startsWith('//') &&
+    !value.startsWith('/\\')
+  ) {
+    return value;
+  }
+
+  return '/dashboard';
+}
+
+
+export const authGuard: CanActivateFn = (_route, state) => {
   const auth = inject(AuthService);
   const router = inject(Router);
 
+  const loginRedirect = () => router.createUrlTree(
+    ['/auth'],
+    {
+      queryParams: {
+        returnUrl: state.url
+      }
+    }
+  );
+
   return auth.ensureUser().pipe(
-    map(user => user ? true : router.parseUrl('/auth'))
+    map(user => {
+      return user ? true : loginRedirect();
+    }),
+
+    catchError(() => {
+      return of(loginRedirect());
+    })
   );
 };
 
 
-export const guestGuard: CanActivateFn = () => {
+
+export const guestGuard: CanActivateFn = (route) => {
   const auth = inject(AuthService);
   const router = inject(Router);
 
+  const destination = safeReturnUrl(
+    route.queryParamMap.get('returnUrl')
+  );
+
   return auth.ensureUser().pipe(
-    map(user => user ? router.parseUrl('/dashboard') : true)
+    map(user => {
+      if (!user) {
+        return true;
+      }
+
+      return router.parseUrl(destination);
+    }),
+
+    catchError(() => of(true))
   );
 };
 
 
-export const adminGuard: CanActivateFn = () => {
+
+export const adminGuard: CanActivateFn = (_route, state) => {
   const auth = inject(AuthService);
   const router = inject(Router);
 
   return auth.ensureUser().pipe(
-    map(user =>
-      user?.role === 'ADMIN'
-        ? true
-        : router.parseUrl(user ? '/dashboard' : '/auth')
-    )
+    map(user => {
+      if (!user) {
+        return router.createUrlTree(
+          ['/auth'],
+          {
+            queryParams: {
+              returnUrl: state.url
+            }
+          }
+        );
+      }
+
+      if (user.role === 'ADMIN') {
+        return true;
+      }
+
+      return router.createUrlTree(['/dashboard']);
+    }),
+
+    catchError(() => of(
+      router.createUrlTree(['/auth'])
+    ))
   );
 };
 
 
-export const staffGuard: CanActivateFn = () => {
+
+export const staffGuard: CanActivateFn = (_route, state) => {
   const auth = inject(AuthService);
   const router = inject(Router);
 
   return auth.ensureUser().pipe(
-    map(user =>
-      user?.role === 'ADMIN' || user?.role === 'TECHNICIAN'
-        ? true
-        : router.parseUrl(user ? '/dashboard' : '/auth')
-    )
+    map(user => {
+      if (!user) {
+        return router.createUrlTree(
+          ['/auth'],
+          {
+            queryParams: {
+              returnUrl: state.url
+            }
+          }
+        );
+      }
+
+      if (
+        user.role === 'TECHNICIAN' ||
+        user.role === 'ADMIN'
+      ) {
+        return true;
+      }
+
+      return router.createUrlTree(['/dashboard']);
+    }),
+
+    catchError(() => of(
+      router.createUrlTree(['/auth'])
+    ))
   );
 };

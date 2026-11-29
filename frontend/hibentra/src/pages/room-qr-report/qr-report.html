@@ -1,0 +1,277 @@
+
+<section class="qr-report-page">
+
+  <header class="qr-report-header">
+
+    <div>
+      <p class="qr-eyebrow">
+        HIBENTRA · QR HIBABEJELENTÉS
+      </p>
+
+      <h1>Hiba bejelentése</h1>
+
+      <p>
+        A helyiséget a beolvasott QR-kód alapján
+        automatikusan azonosítjuk.
+      </p>
+    </div>
+
+    <a
+      routerLink="/dashboard"
+      class="qr-back-link">
+      ← Vissza az áttekintéshez
+    </a>
+
+  </header>
+
+
+  @if (loading()) {
+
+    <section class="qr-report-card qr-loading">
+      <h2>Helyiség azonosítása...</h2>
+
+      <p>
+        A QR-kódban szereplő terem adatainak
+        betöltése folyamatban van.
+      </p>
+    </section>
+
+  } @else {
+
+    @if (room(); as selectedRoom) {
+
+
+      <section class="qr-room-card">
+
+        <div class="qr-room-icon" aria-hidden="true">
+          ▦
+        </div>
+
+        <div class="qr-room-content">
+
+          <span class="qr-room-label">
+            AZONOSÍTOTT HELYISÉG
+          </span>
+
+          <h2>
+            {{ selectedRoom.building }}
+            –
+            {{ selectedRoom.roomNumber }}
+          </h2>
+
+          <p>
+            {{ selectedRoom.description || 'Intézményi helyiség' }}
+          </p>
+
+        </div>
+
+        <span class="qr-verified">
+          ✓ Azonosítva
+        </span>
+
+      </section>
+
+
+      @if (submitted()) {
+
+        <section class="qr-report-card qr-success-card">
+
+          <div class="qr-success-icon" aria-hidden="true">
+            ✓
+          </div>
+
+          <h2>Hibabejelentés elküldve!</h2>
+
+          <p>
+            A bejelentés sikeresen bekerült a Hibentra
+            hibakezelő rendszerébe.
+          </p>
+
+          @if (createdTicketId(); as id) {
+            <div class="qr-ticket-number">
+              Hibajegy azonosítója: #{{ id }}
+            </div>
+          }
+
+          <a
+            routerLink="/tickets"
+            class="qr-btn qr-btn-primary">
+            Hibajegyeim megtekintése
+          </a>
+
+        </section>
+
+      } @else {
+
+
+        <section class="qr-report-card">
+
+          <div class="qr-form-heading">
+            <h2>Hibabejelentés adatai</h2>
+
+            <p>
+              Add meg a hiba részleteit, és válaszd ki
+              a megfelelő kategóriát.
+            </p>
+          </div>
+
+          @if (error()) {
+            <div class="qr-alert-error" role="alert">
+              {{ error() }}
+            </div>
+          }
+
+          <form
+            [formGroup]="form"
+            (ngSubmit)="submitReport()">
+
+
+            <div class="qr-field">
+              <label for="qr-room">
+                Helyiség
+              </label>
+
+              <input
+                id="qr-room"
+                type="text"
+                [value]="selectedRoom.building + ' – ' + selectedRoom.roomNumber"
+                readonly
+                class="qr-readonly">
+
+              <small>
+                Automatikusan kiválasztva a QR-kód alapján.
+              </small>
+            </div>
+
+
+            <div class="qr-field">
+              <label for="qr-category">
+                Hibakategória *
+              </label>
+
+              <select
+                id="qr-category"
+                formControlName="categoryId">
+
+                <option [ngValue]="null">
+                  Válassz kategóriát
+                </option>
+
+                @for (
+                  category of categories();
+                  track category.id
+                ) {
+                  <option [ngValue]="category.id">
+                    {{ category.name }}
+                  </option>
+                }
+
+              </select>
+
+              @if (categories().length === 0) {
+                <small>
+                  Jelenleg nincs választható kategória.
+                </small>
+              }
+            </div>
+
+
+            <div class="qr-field">
+              <label for="qr-title">
+                Hiba címe *
+              </label>
+
+              <input
+                id="qr-title"
+                type="text"
+                maxlength="150"
+                formControlName="title"
+                placeholder="Például: Nem működik a projektor">
+
+              @if (
+                form.controls.title.invalid &&
+                form.controls.title.touched
+              ) {
+                <small class="qr-field-error">
+                  A címnek 5–150 karakteresnek kell lennie.
+                </small>
+              }
+            </div>
+
+
+            <div class="qr-field">
+              <label for="qr-description">
+                Hiba részletes leírása *
+              </label>
+
+              <textarea
+                id="qr-description"
+                rows="6"
+                formControlName="description"
+                placeholder="Írd le, milyen hibát tapasztaltál, és mikor jelentkezett.">
+              </textarea>
+
+              @if (
+                form.controls.description.invalid &&
+                form.controls.description.touched
+              ) {
+                <small class="qr-field-error">
+                  Kérlek, írj legalább 10 karakteres leírást.
+                </small>
+              }
+            </div>
+
+
+            <div class="qr-form-footer">
+
+              <p>
+                A bejelentés a saját felhasználói
+                fiókodhoz fog kapcsolódni.
+              </p>
+
+              <button
+                type="submit"
+                class="qr-btn qr-btn-primary"
+                [disabled]="submitting() || categories().length === 0">
+
+                {{ submitting()
+                  ? 'Hibabejelentés küldése...'
+                  : 'Hiba bejelentése →' }}
+
+              </button>
+
+            </div>
+
+          </form>
+
+        </section>
+      }
+
+    } @else {
+
+
+      <section class="qr-report-card qr-invalid-card">
+
+        <div class="qr-invalid-icon" aria-hidden="true">
+          !
+        </div>
+
+        <h2>Nem sikerült azonosítani a helyiséget</h2>
+
+        <p>
+          {{ error() || 'A beolvasott QR-kód nem érvényes.' }}
+        </p>
+
+        <a
+          routerLink="/tickets"
+          class="qr-btn qr-btn-primary">
+          Hibajegyek megnyitása
+        </a>
+
+      </section>
+
+    }
+
+  }
+
+</section>

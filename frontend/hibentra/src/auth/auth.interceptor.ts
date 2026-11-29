@@ -1,24 +1,33 @@
-import { inject } from '@angular/core';
-import { HttpInterceptorFn } from '@angular/common/http';
-import { AuthService } from './auth.service';
 
-export const authInterceptor: HttpInterceptorFn = (req, next) => {
+import { inject } from '@angular/core';
+
+import {
+  HttpInterceptorFn
+} from '@angular/common/http';
+
+import { AuthService } from '../auth/auth.service';
+
+export const authInterceptor: HttpInterceptorFn = (
+  req,
+  next
+) => {
   const auth = inject(AuthService);
+
   const token = auth.getToken();
 
-  const isPublicAuthRequest =
-    req.url.startsWith('/api/auth/login') ||
-    req.url.startsWith('/api/auth/register');
-
-  if (!token || isPublicAuthRequest) {
+  if (!token) {
     return next(req);
   }
 
-  const authorizedRequest = req.clone({
+  if (!req.url.startsWith('/api/')) {
+    return next(req);
+  }
+
+  const authenticatedRequest = req.clone({
     setHeaders: {
       Authorization: `Bearer ${token}`
     }
   });
 
-  return next(authorizedRequest);
+  return next(authenticatedRequest);
 };

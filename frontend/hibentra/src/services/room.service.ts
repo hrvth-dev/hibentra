@@ -5,7 +5,8 @@ import { HttpClient } from '@angular/common/http';
 import {
   ApiResponse,
   Room,
-  RoomPayload
+  RoomPayload,
+  RoomQrData
 } from '../models/api.models';
 
 @Injectable({
@@ -44,4 +45,11 @@ export class RoomService {
       ApiResponse<unknown>
     >(`${this.api}/${id}`);
   }
+
+getQRCode(id: number) {
+  return this.http.get<ApiResponse<RoomQrData>>(
+    `${this.api}/${id}/qrcode`
+  );
+}
+
 }

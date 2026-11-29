@@ -125,3 +125,13 @@ export const PRIORITY_LABELS: Record<TicketPriority, string> = {
   HIGH: 'Magas',
   CRITICAL: 'Kritikus'
 };
+
+
+export interface RoomQrData {
+  roomId: number;
+  building: string;
+  roomNumber: string;
+  description: string | null;
+  reportUrl: string;
+  qrCode: string;
+}

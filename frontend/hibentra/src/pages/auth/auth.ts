@@ -6,10 +6,11 @@ import {
   ReactiveFormsModule,
   Validators
 } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, ActivatedRoute } from '@angular/router';
 import { finalize } from 'rxjs';
 
 import { AuthService } from '../../auth/auth.service';
+
 
 @Component({
   selector: 'app-auth',
@@ -22,6 +23,7 @@ export class AuthPage {
   private readonly fb = inject(FormBuilder);
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
 
   readonly mode = signal<'login' | 'register'>('login');
   readonly loading = signal(false);
@@ -153,13 +155,72 @@ export class AuthPage {
             user.username
           );
 
-          console.log('[LOGIN] Átirányítás a dashboardra...');
+          // ============================
+          // VISSZAIRÁNYÍTÁSI URL KIOLVASÁSA
+          // ============================
 
-          this.router.navigateByUrl('/dashboard')
+          const requestedUrl =
+            this.route.snapshot.queryParamMap.get('returnUrl');
+
+          console.log(
+            '[LOGIN] Visszatérési URL:',
+            requestedUrl
+          );
+
+          // ============================
+          // URL BIZTONSÁGI ELLENŐRZÉSE
+          // ============================
+
+          // Csak belső Angular útvonalra
+          // engedélyezünk visszairányítást.
+
+          const validReturnUrl =
+            requestedUrl !== null &&
+            requestedUrl.startsWith('/') &&
+            !requestedUrl.startsWith('//') &&
+            !requestedUrl.startsWith('/\\') &&
+            !requestedUrl.includes('\\') &&
+            !/[\u0000-\u001F\u007F]/.test(requestedUrl);
+
+          // Ha nincs érvényes returnUrl,
+          // a felhasználó a dashboardra kerül.
+
+          const destination = validReturnUrl
+            ? requestedUrl
+            : '/dashboard';
+
+          console.log(
+            '[LOGIN] Átirányítás erre az oldalra:',
+            destination
+          );
+
+          // ============================
+          // NAVIGÁCIÓ
+          // ============================
+
+          this.router.navigateByUrl(destination, {
+            replaceUrl: true
+          })
             .then(success => {
               console.log(
                 '[LOGIN] Navigáció sikeres:',
                 success
+              );
+
+              if (!success) {
+                console.warn(
+                  '[LOGIN] A navigáció nem fejeződött be.'
+                );
+              }
+            })
+            .catch(error => {
+              console.error(
+                '[LOGIN] Navigációs hiba:',
+                error
+              );
+
+              this.error.set(
+                'A bejelentkezés sikerült, de az oldal megnyitása nem sikerült.'
               );
             });
         },
