@@ -5,6 +5,8 @@ import { HttpClient } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
 import { finalize, forkJoin } from 'rxjs';
 
+import { QrScannerComponent } from '../qr-scanner/qr-scanner';
+
 import { AuthService } from '../../auth/auth.service';
 
 interface Ticket {
@@ -46,7 +48,7 @@ interface CategoryResponse {
 @Component({
     selector: 'app-dashboard-home',
     standalone: true,
-    imports: [DatePipe, RouterLink],
+    imports: [DatePipe, RouterLink, QrScannerComponent],
     templateUrl: './dashboard-home.html',
     styleUrl: './dashboard-home.css'
 })

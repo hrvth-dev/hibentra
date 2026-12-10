@@ -1,0 +1,168 @@
+
+<!-- DASHBOARD KÁRTYA -->
+
+<section class="qr-dashboard-card">
+
+  <div class="qr-card-icon" aria-hidden="true">
+    ▦
+  </div>
+
+  <div class="qr-card-content">
+    <span class="qr-eyebrow">
+      GYORS HIBABEJELENTÉS
+    </span>
+
+    <h2>QR-kódos hibabejelentés</h2>
+
+    <p>
+      Olvasd be egy helyiség QR-kódját,
+      és jelentsd be a hibát a megfelelő teremben.
+    </p>
+  </div>
+
+  <button
+    type="button"
+    class="qr-open-button"
+    (click)="open()">
+    QR-kód beolvasása
+  </button>
+
+</section>
+
+<!-- BEOLVASÓ MODAL -->
+
+@if (opened()) {
+
+  <div class="qr-backdrop"></div>
+
+  <section
+    class="qr-dialog"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="qr-dialog-title">
+
+    <header class="qr-dialog-header">
+
+      <div>
+        <span class="qr-eyebrow">
+          HIBENTRA · QR-OLVASÓ
+        </span>
+
+        <h2 id="qr-dialog-title">
+          QR-kód beolvasása
+        </h2>
+      </div>
+
+      <button
+        class="qr-close-button"
+        type="button"
+        aria-label="QR-olvasó bezárása"
+        [disabled]="busy()"
+        (click)="close()">
+        ×
+      </button>
+
+    </header>
+
+    <p class="qr-dialog-description">
+      Olvasd be a helyiséghez kihelyezett QR-kódot.
+      A rendszer automatikusan megnyitja a megfelelő
+      hibabejelentő oldalt.
+    </p>
+
+    @if (error()) {
+      <div class="qr-alert" role="alert">
+        {{ error() }}
+      </div>
+    }
+
+    <!-- ÉLŐ KAMERA -->
+
+    <div class="qr-section">
+
+      <h3>1. Beolvasás kamerával</h3>
+
+      @if (!cameraSupported()) {
+        <div class="qr-info">
+          A jelenlegi böngészőben a beépített kameraolvasó
+          nem érhető el. HTTPS-kapcsolat szükséges hozzá.
+          A telefon saját Kamera alkalmazásával továbbra
+          is beolvashatod a kihelyezett QR-kódokat,
+          vagy feltölthetsz egy képet.
+        </div>
+      }
+
+      <div
+        id="hibentra-dashboard-qr-reader"
+        class="qr-reader">
+      </div>
+
+      <div class="qr-camera-actions">
+
+        @if (!cameraRunning()) {
+          <button
+            type="button"
+            class="qr-action-button qr-primary"
+            [disabled]="busy() || !cameraSupported()"
+            (click)="startCamera()">
+
+            {{ busy()
+              ? 'Kamera indítása...'
+              : 'Kamera bekapcsolása' }}
+
+          </button>
+        } @else {
+          <button
+            type="button"
+            class="qr-action-button qr-secondary"
+            [disabled]="busy()"
+            (click)="stopCamera()">
+
+            Kamera leállítása
+          </button>
+        }
+
+      </div>
+
+    </div>
+
+    <!-- KÉPFELTÖLTÉS -->
+
+    <div class="qr-section">
+
+      <h3>2. QR-kód feltöltése képként</h3>
+
+      <p class="qr-helper">
+        Válassz egy QR-kódot tartalmazó fotót
+        vagy képfájlt.
+      </p>
+
+      <label class="qr-file-button">
+
+        <input
+          type="file"
+          accept="image/*"
+          [disabled]="busy()"
+          (change)="scanImage($event)">
+
+        <span>
+          {{ busy()
+            ? 'Feldolgozás...'
+            : 'Kép kiválasztása' }}
+        </span>
+
+      </label>
+
+    </div>
+
+
+    <footer class="qr-dialog-footer">
+      <p>
+        A QR-kód beolvasása önmagában nem hoz létre hibajegyet.
+        A bejelentést a következő oldalon kell elküldened.
+      </p>
+    </footer>
+
+  </section>
+
+}
