@@ -1,4 +1,3 @@
-
 import {
   Injectable,
   computed,
@@ -17,6 +16,8 @@ import {
   tap,
   throwError
 } from 'rxjs';
+
+import { environment } from '../environments/environment.prod';
 
 export type UserRole = 'USER' | 'TECHNICIAN' | 'ADMIN';
 
@@ -54,7 +55,7 @@ interface RegisterPayload extends LoginPayload {
 
 const TOKEN_KEY = 'hibentra_token';
 
-
+const API_URL = environment.apiUrl;
 
 function loadStoredToken(): string | null {
   if (typeof window === 'undefined') {
@@ -66,7 +67,6 @@ function loadStoredToken(): string | null {
   if (localToken) {
     return localToken;
   }
-
 
   const sessionToken = window.sessionStorage.getItem(TOKEN_KEY);
 
@@ -86,8 +86,6 @@ function loadStoredToken(): string | null {
 export class AuthService {
   private readonly http = inject(HttpClient);
 
-
-
   private readonly tokenState = signal<string | null>(
     loadStoredToken()
   );
@@ -98,25 +96,21 @@ export class AuthService {
     () => !!this.tokenState() && !!this.user()
   );
 
-
-
   getToken(): string | null {
     return this.tokenState();
   }
 
-
   register(data: RegisterPayload): Observable<unknown> {
-    return this.http.post('/api/auth/register', data);
+    return this.http.post(`${API_URL}/auth/register`, data);
   }
-
 
   login(data: LoginPayload): Observable<User> {
     return this.http
-      .post<LoginResponse>('/api/auth/login', data)
+      .post<LoginResponse | null>(`${API_URL}/auth/login`, data)
       .pipe(
         switchMap(response => {
           const token =
-            response.token ?? response.data?.token;
+            response?.token ?? response?.data?.token;
 
           if (!token) {
             return throwError(() =>
@@ -137,22 +131,17 @@ export class AuthService {
       );
   }
 
-
-
   ensureUser(): Observable<User | null> {
     if (!this.getToken()) {
       return of(null);
     }
 
-
     if (this.user()) {
       return of(this.user());
     }
 
-
     return this.fetchMe().pipe(
       catchError(() => {
-    
         this.logout();
 
         return of(null);
@@ -160,15 +149,13 @@ export class AuthService {
     );
   }
 
-
-
   private fetchMe(): Observable<User> {
     return this.http
-      .get<MeResponse>('/api/users/me')
+      .get<MeResponse | null>(`${API_URL}/users/me`)
       .pipe(
         map(response => {
           const user =
-            response.data?.user ?? response.user;
+            response?.data?.user ?? response?.user;
 
           if (!user || !user.isActive) {
             throw new Error(
@@ -185,8 +172,6 @@ export class AuthService {
       );
   }
 
-
-
   private saveToken(token: string): void {
     if (typeof window !== 'undefined') {
       window.localStorage.setItem(TOKEN_KEY, token);
@@ -196,7 +181,6 @@ export class AuthService {
 
     this.tokenState.set(token);
   }
-
 
   logout(): void {
     if (typeof window !== 'undefined') {
