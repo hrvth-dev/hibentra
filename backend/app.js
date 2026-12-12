@@ -34,6 +34,8 @@ app.use("/api/category", categoryRouters);
 app.use("/api/ticket", ticketRoutes);
 
 
-app.listen(5000 || process.env.PORT, () => {
-    console.log("Elidult a szerver!")
+const PORT = process.env.PORT || 5000;
+
+app.listen(PORT, '0.0.0.0', () => {
+  console.log(`Szerver fut a ${PORT} porton`);
 });
