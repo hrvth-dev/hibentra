@@ -1,4 +1,3 @@
-
 "use strict";
 
 const {
@@ -168,34 +167,121 @@ const ticketIncludes = [
 ];
 
 
+// ===============================
+// HIBAKEZELÉS ÉS NAPLÓZÁS
+// ===============================
+
+// DEBUG_ERRORS=true esetén a válasz is tartalmazza a valódi hibát.
+// Hibakereséshez hasznos, de élesben ne maradjon bekapcsolva.
+
+const DEBUG_ERRORS = process.env.DEBUG_ERRORS === "true";
+
+
+// Részletes hibanapló a Render Logs számára
+
+function logTicketError(context, req, error) {
+    const sql = error && error.original
+        ? error.original
+        : null;
+
+    console.error(
+        "================ TICKET API HIBA ================"
+    );
+    console.error("Függvény:      ", context);
+    console.error(
+        "Kérés:         ",
+        req ? `${req.method} ${req.originalUrl}` : "ismeretlen"
+    );
+    console.error(
+        "Felhasználó:   ",
+        req && req.user
+            ? `id=${req.user.id}, role=${req.user.role}`
+            : "nincs"
+    );
+    console.error("Hiba neve:     ", error && error.name);
+    console.error("Hiba üzenete:  ", error && error.message);
+
+    if (error && error.parent && error.parent.code) {
+        console.error("Hiba kódja:    ", error.parent.code);
+    }
+
+    if (sql) {
+        console.error("SQL kód:       ", sql.code);
+        console.error("SQL errno:     ", sql.errno);
+        console.error("SQL üzenet:    ", sql.sqlMessage);
+    }
+
+    // Sequelize ValidationError részletei (melyik mező és miért)
+
+    if (
+        error instanceof ValidationError &&
+        Array.isArray(error.errors)
+    ) {
+        error.errors.forEach(item => {
+            console.error(
+                `Mező hiba:      ${item.path} -> ${item.message}`
+            );
+        });
+    }
+
+    if (error instanceof ForeignKeyConstraintError) {
+        console.error("Idegen kulcs:  ", error.index);
+        console.error("Tábla:         ", error.table);
+        console.error("Mezők:         ", error.fields);
+    }
+
+    console.error("Stack:");
+    console.error(error && error.stack ? error.stack : error);
+    console.error(
+        "================================================="
+    );
+}
+
+
 // Egységes hibakezelés
 
-function handleTicketError(res, error) {
+function handleTicketError(res, error, context, req) {
+    logTicketError(context || "ismeretlen", req, error);
+
+    const debug = DEBUG_ERRORS
+        ? {
+            debug: {
+                name: error && error.name,
+                message: error && error.message,
+                sqlMessage:
+                    error && error.original
+                        ? error.original.sqlMessage
+                        : undefined
+            }
+        }
+        : {};
+
     if (error instanceof ValidationError) {
         return res.status(400).json({
             success: false,
-            message: "Érvénytelen hibajegyadatok."
+            message: "Érvénytelen hibajegyadatok.",
+            ...debug
         });
     }
 
     if (error instanceof ForeignKeyConstraintError) {
         return res.status(400).json({
             success: false,
-            message: "A hivatkozott adat nem létezik."
+            message: "A hivatkozott adat nem létezik.",
+            ...debug
         });
     }
 
-    console.error("Ticket API hiba:", error);
-
     return res.status(500).json({
         success: false,
-        message: "Szerverhiba történt a hibajegy kezelése során."
+        message: "Szerverhiba történt a hibajegy kezelése során.",
+        ...debug
     });
 }
 
 
 // ===============================
-// GET /api/tickets
+// GET /api/ticket
 // ===============================
 
 const listTickets = async (req, res) => {
@@ -235,13 +321,13 @@ const listTickets = async (req, res) => {
         });
 
     } catch (error) {
-        return handleTicketError(res, error);
+        return handleTicketError(res, error, "listTickets", req);
     }
 };
 
 
 // ===============================
-// GET /api/tickets/assigned
+// GET /api/ticket/assigned
 // ===============================
 
 const getAssignedTickets = async (req, res) => {
@@ -274,12 +360,17 @@ const getAssignedTickets = async (req, res) => {
         });
 
     } catch (error) {
-        return handleTicketError(res, error);
+        return handleTicketError(
+            res,
+            error,
+            "getAssignedTickets",
+            req
+        );
     }
 };
 
 // ===============================
-// GET /api/tickets/:id
+// GET /api/ticket/:id
 // ===============================
 
 const getTicket = async (req, res) => {
@@ -312,13 +403,13 @@ const getTicket = async (req, res) => {
         });
 
     } catch (error) {
-        return handleTicketError(res, error);
+        return handleTicketError(res, error, "getTicket", req);
     }
 };
 
 
 // ===============================
-// POST /api/tickets
+// POST /api/ticket
 // ===============================
 
 const createTicket = async (req, res) => {
@@ -371,13 +462,13 @@ const createTicket = async (req, res) => {
         });
 
     } catch (error) {
-        return handleTicketError(res, error);
+        return handleTicketError(res, error, "createTicket", req);
     }
 };
 
 
 // ===============================
-// PUT /api/tickets/:id
+// PUT /api/ticket/:id
 // ===============================
 
 const updateTicket = async (req, res) => {
@@ -453,13 +544,13 @@ const updateTicket = async (req, res) => {
         });
 
     } catch (error) {
-        return handleTicketError(res, error);
+        return handleTicketError(res, error, "updateTicket", req);
     }
 };
 
 
 // ===============================
-// PATCH /api/tickets/:id/assign
+// PATCH /api/ticket/:id/assign
 // ADMIN
 // ===============================
 
@@ -546,13 +637,13 @@ const assignTicket = async (req, res) => {
         });
 
     } catch (error) {
-        return handleTicketError(res, error);
+        return handleTicketError(res, error, "assignTicket", req);
     }
 };
 
 
 // ===============================
-// PATCH /api/tickets/:id/status
+// PATCH /api/ticket/:id/status
 // TECHNICIAN / ADMIN
 // ===============================
 
@@ -658,13 +749,18 @@ const updateTicketStatus = async (req, res) => {
         });
 
     } catch (error) {
-        return handleTicketError(res, error);
+        return handleTicketError(
+            res,
+            error,
+            "updateTicketStatus",
+            req
+        );
     }
 };
 
 
 // ===============================
-// PATCH /api/tickets/:id/priority
+// PATCH /api/ticket/:id/priority
 // ADMIN
 // ===============================
 
@@ -724,7 +820,12 @@ const updateTicketPriority = async (req, res) => {
         });
 
     } catch (error) {
-        return handleTicketError(res, error);
+        return handleTicketError(
+            res,
+            error,
+            "updateTicketPriority",
+            req
+        );
     }
 };
 
