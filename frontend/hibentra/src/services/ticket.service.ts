@@ -1,6 +1,7 @@
-
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+
+import { environment } from '../environments/environment';
 
 import {
   ApiResponse,
@@ -15,7 +16,7 @@ import {
 })
 export class TicketService {
   private readonly http = inject(HttpClient);
-  private readonly api = '/api/ticket';
+  private readonly api = `${environment.apiUrl}/api/ticket`;
 
   list() {
     return this.http.get<

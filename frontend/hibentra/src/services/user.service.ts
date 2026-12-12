@@ -1,6 +1,6 @@
-
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { environment } from '../environments/environment';
 
 import {
   ApiResponse,
@@ -14,7 +14,7 @@ import {
 })
 export class UserService {
   private readonly http = inject(HttpClient);
-  private readonly api = '/api/admin/users';
+  private readonly api = `${environment.apiUrl}/api/admin/users`;
 
   list() {
     return this.http.get<

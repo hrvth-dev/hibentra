@@ -1,6 +1,7 @@
-
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+
+import { environment } from '../environments/environment';
 
 import {
   ApiResponse,
@@ -14,7 +15,7 @@ import {
 })
 export class RoomService {
   private readonly http = inject(HttpClient);
-  private readonly api = '/api/rooms';
+  private readonly api = `${environment.apiUrl}/api/rooms`;
 
   list() {
     return this.http.get<
@@ -46,10 +47,9 @@ export class RoomService {
     >(`${this.api}/${id}`);
   }
 
-getQRCode(id: number) {
-  return this.http.get<ApiResponse<RoomQrData>>(
-    `${this.api}/${id}/qrcode`
-  );
-}
-
+  getQRCode(id: number) {
+    return this.http.get<ApiResponse<RoomQrData>>(
+      `${this.api}/${id}/qrcode`
+    );
+  }
 }
