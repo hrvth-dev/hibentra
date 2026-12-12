@@ -55,7 +55,7 @@ interface RegisterPayload extends LoginPayload {
 
 const TOKEN_KEY = 'hibentra_token';
 
-const API_URL = environment.apiUrl;
+const API_URL = `${environment.apiUrl}/api`;
 
 function loadStoredToken(): string | null {
   if (typeof window === 'undefined') {
