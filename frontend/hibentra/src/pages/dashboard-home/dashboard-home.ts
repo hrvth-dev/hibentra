@@ -1,4 +1,3 @@
-
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
@@ -8,6 +7,7 @@ import { finalize, forkJoin } from 'rxjs';
 import { QrScannerComponent } from '../qr-scanner/qr-scanner';
 
 import { AuthService } from '../../auth/auth.service';
+import { environment } from '../../environments/environment';
 
 interface Ticket {
     id: number;
@@ -54,6 +54,7 @@ interface CategoryResponse {
 })
 export class DashboardHome implements OnInit {
     private readonly http = inject(HttpClient);
+    private readonly api = `${environment.apiUrl}/api`;
     readonly auth = inject(AuthService);
 
     readonly loading = signal(true);
@@ -83,9 +84,9 @@ export class DashboardHome implements OnInit {
         this.error.set('');
 
         forkJoin({
-            tickets: this.http.get<TicketResponse>('/api/ticket'),
-            rooms: this.http.get<RoomResponse>('/api/rooms'),
-            categories: this.http.get<CategoryResponse>('/api/category')
+            tickets: this.http.get<TicketResponse>(`${this.api}/ticket`),
+            rooms: this.http.get<RoomResponse>(`${this.api}/rooms`),
+            categories: this.http.get<CategoryResponse>(`${this.api}/category`)
         })
             .pipe(finalize(() => this.loading.set(false)))
             .subscribe({
