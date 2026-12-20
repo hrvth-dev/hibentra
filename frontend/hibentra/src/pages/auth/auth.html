@@ -1,64 +1,58 @@
-
 <div class="auth-page">
 
   <section class="brand-panel">
-    <div class="brand">
-      <span class="brand-mark">H</span>
-      <span>hibentra<span class="brand-dot">.</span></span>
-    </div>
+    <div class="wordmark">hibentra</div>
 
     <div class="brand-copy">
-      <div class="eyebrow">INTÉZMÉNYI HIBAKEZELÉS</div>
-
-      <h1>
-        A problémák<br>
-        megoldása <span>itt kezdődik.</span>
-      </h1>
-
+      <h1>Ami elromlik, azt itt jelentsd be.</h1>
       <p>
-        Jelentsd be a hibákat, kövesd a javításokat,
-        és tartsd átláthatóan az intézmény karbantartási
-        folyamatait.
+        Írd le a hibát, add meg a termet, és kövesd,
+        hol tart a javítás. Nem kell telefonálgatni
+        vagy üzenetekben keresgélni.
       </p>
 
-      <div class="brand-highlights">
-        <div><span class="check">✓</span> Gyors hibabejelentés</div>
-        <div><span class="check">✓</span> Átlátható javítási folyamat</div>
-        <div><span class="check">✓</span> Helyiségek és eszközök nyilvántartása</div>
+      <div class="ticket" aria-hidden="true">
+        <div class="ticket-head">
+          <span class="ticket-title">Nem működik a projektor</span>
+          <span class="ticket-badge">Folyamatban</span>
+        </div>
+        <div class="ticket-meta">A épület, 201-es terem, Projektor és megjelenítő</div>
+
+        <ol class="steps">
+          <li class="done">Bejelentve</li>
+          <li class="done">Kiosztva</li>
+          <li class="current">Javítás</li>
+          <li>Megoldva</li>
+        </ol>
       </div>
     </div>
 
-    <div class="brand-footer">
-      Hibentra · Intézményi hibabejelentő rendszer
-    </div>
+    <div class="brand-footer"></div>
   </section>
 
   <main class="form-panel">
-    <div class="mobile-brand">
-      <span class="brand-mark">H</span>
-      hibentra.
-    </div>
+    <div class="mobile-brand">hibentra</div>
 
     <div class="auth-card">
       <div class="form-heading">
-        <span class="welcome-label">ÜDVÖZLÜNK A HIBENTRÁBAN</span>
-
         <h2>
           {{ mode() === 'login' ? 'Bejelentkezés' : 'Fiók létrehozása' }}
         </h2>
 
         <p>
           @if (mode() === 'login') {
-            Jelentkezz be a hibabejelentő rendszer használatához.
+            Lépj be a fiókodba a hibák bejelentéséhez és követéséhez.
           } @else {
-            Hozd létre a felhasználói fiókodat.
+            Egy fiókkal bejelentheted és követheted a hibákat.
           }
         </p>
       </div>
 
-      <div class="auth-tabs">
+      <div class="auth-tabs" role="tablist">
         <button
           type="button"
+          role="tab"
+          [attr.aria-selected]="mode() === 'login'"
           [class.selected]="mode() === 'login'"
           (click)="setMode('login')">
           Bejelentkezés
@@ -66,6 +60,8 @@
 
         <button
           type="button"
+          role="tab"
+          [attr.aria-selected]="mode() === 'register'"
           [class.selected]="mode() === 'register'"
           (click)="setMode('register')">
           Regisztráció
@@ -105,7 +101,6 @@
             type="submit"
             [disabled]="loading()">
             {{ loading() ? 'Bejelentkezés...' : 'Bejelentkezés' }}
-            <span aria-hidden="true">→</span>
           </button>
 
         </form>
@@ -150,16 +145,10 @@
             type="submit"
             [disabled]="loading()">
             {{ loading() ? 'Regisztráció...' : 'Fiók létrehozása' }}
-            <span aria-hidden="true">→</span>
           </button>
 
         </form>
       }
-
-      <p class="form-footnote">
-        A rendszer használatával az intézmény
-        hibakezelési folyamataiban vehetsz részt.
-      </p>
     </div>
   </main>
 
