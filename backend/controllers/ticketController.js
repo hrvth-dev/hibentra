@@ -830,6 +830,39 @@ const updateTicketPriority = async (req, res) => {
 };
 
 
+const deleteTicket = async (req, res) => {
+    try {
+        const ticketId = parseId(req.params.id);
+
+        if (!ticketId) {
+            return res.status(400).json({
+                success: false,
+                message: "Érvénytelen hibajegyazonosító."
+            });
+        }
+
+        const ticket = await Ticket.findByPk(ticketId);
+
+        if (!ticket) {
+            return res.status(404).json({
+                success: false,
+                message: "A hibajegy nem található."
+            });
+        }
+
+        await ticket.destroy();
+
+        return res.status(200).json({
+            success: true,
+            message: "Hibajegy sikeresen törölve."
+        });
+
+    } catch (error) {
+        return handleTicketError(res, error, "deleteTicket", req);
+    }
+};
+
+
 module.exports = {
     listTickets,
     getAssignedTickets,
@@ -838,5 +871,6 @@ module.exports = {
     updateTicket,
     assignTicket,
     updateTicketStatus,
-    updateTicketPriority
+    updateTicketPriority,
+    deleteTicket
 };

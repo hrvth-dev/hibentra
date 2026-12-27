@@ -35,5 +35,7 @@ router.patch("/:id/status",authorizeRoles("TECHNICIAN", "ADMIN"),controller.upda
 
 router.patch("/:id/priority",authorizeRoles("ADMIN"),controller.updateTicketPriority);
 
+router.delete("/:id", authorizeRoles("ADMIN"), controller.deleteTicket);
+
 
 module.exports = router;
