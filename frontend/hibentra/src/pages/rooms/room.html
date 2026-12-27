@@ -88,7 +88,6 @@
       <p><strong>Állapot:</strong> {{ room.isActive ? 'Aktív' : 'Inaktív' }}</p>
     </section>
   }
-
   <section class="manage-panel">
     <div class="manage-panel-heading">
       <h2>Helyiségek listája</h2>
@@ -127,10 +126,13 @@
                   <div class="manage-row-actions">
                     <button type="button" (click)="viewRoom(room)">Részletek</button>
 
+                    <!-- QR-kód: minden felhasználónak -->
+                    @if (room.isActive) {
+                      <app-room-qr [room]="room"></app-room-qr>
+                    }
+
                     @if (isAdmin()) {
                       <button type="button" (click)="startEdit(room)">Szerkesztés</button>
-
-                      <app-room-qr [room]="room"></app-room-qr>
 
                       @if (room.isActive) {
                         <button
@@ -156,4 +158,5 @@
       </div>
     }
   </section>
+</section>
 </section>
