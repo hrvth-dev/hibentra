@@ -46,7 +46,10 @@ export class CategoryService {
     >(`${this.api}/${id}`);
   }
 
-  delete(id: number) {
-    return this.http.delete(`${this.api}/${id}`);
+   delete(id: number) {
+    return this.http.delete<ApiResponse<unknown>>(
+      `${this.api}/${id}/permanent`
+    );
   }
+
 }
