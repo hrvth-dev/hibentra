@@ -126,10 +126,8 @@
                   <div class="manage-row-actions">
                     <button type="button" (click)="viewRoom(room)">Részletek</button>
 
-                    <!-- QR-kód: minden felhasználónak -->
-                    @if (room.isActive) {
-                      <app-room-qr [room]="room"></app-room-qr>
-                    }
+                  
+                    <app-room-qr [room]="room"></app-room-qr>
 
                     @if (isAdmin()) {
                       <button type="button" (click)="startEdit(room)">Szerkesztés</button>
