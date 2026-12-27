@@ -29,5 +29,6 @@ router.put("/:id",authorizeRoles("ADMIN"),controller.updateCategory);
 
 router.delete("/:id",authorizeRoles("ADMIN"),controller.deactivateCategory);
 
+router.delete("/:id/permanent", authorizeRoles("ADMIN"), controller.deleteCategory);
 
 module.exports = router;

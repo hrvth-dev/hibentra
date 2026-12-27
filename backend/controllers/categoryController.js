@@ -278,10 +278,55 @@ const deactivateCategory = async (req, res) => {
 };
 
 
+const deleteCategory = async (req, res) => {
+    try {
+        const categoryId = parseCategoryId(req.params.id);
+
+        if (!categoryId) {
+            return res.status(400).json({
+                success: false,
+                message: "Érvénytelen kategóriaazonosító."
+            });
+        }
+
+        const category = await Category.findByPk(categoryId);
+
+        if (!category) {
+            return res.status(404).json({
+                success: false,
+                message: "A kategória nem található."
+            });
+        }
+
+        const ticketCount = await Ticket.count({
+            where: { categoryId }
+        });
+
+        if (ticketCount > 0) {
+            return res.status(409).json({
+                success: false,
+                message: "A kategóriához hibajegy tartozik, ezért nem törölhető. Deaktiváld helyette."
+            });
+        }
+
+        await category.destroy();
+
+        return res.status(200).json({
+            success: true,
+            message: "Kategória véglegesen törölve."
+        });
+
+    } catch (error) {
+        return handleCategoryError(res, error);
+    }
+};
+
+
 module.exports = {
     listCategories,
     getCategory,
     createCategory,
     updateCategory,
-    deactivateCategory
+    deactivateCategory,
+    deleteCategory
 };
