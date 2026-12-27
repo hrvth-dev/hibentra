@@ -5,7 +5,7 @@ const { UniqueConstraintError, ValidationError } = require("sequelize");
 
 const Category = require("../models/Category.js");
 
-
+const { Ticket } = require("../models");
 
 function parseCategoryId(value) {
     const categoryId = Number(value);
