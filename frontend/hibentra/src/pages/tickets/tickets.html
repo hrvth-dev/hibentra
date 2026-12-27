@@ -1,4 +1,3 @@
-
 <section class="manage-page">
 
   <header class="manage-header">
@@ -28,7 +27,6 @@
     </div>
   }
 
-  <!-- HIBABEJELENTŐ ŰRLAP -->
 
   @if (formOpen()) {
     <section class="manage-panel manage-form-panel">
@@ -118,7 +116,6 @@
     </section>
   }
 
-  <!-- KIVÁLASZTOTT HIBAJEGY RÉSZLETEI -->
 
   @if (selectedTicket(); as ticket) {
     <section class="manage-panel manage-details">
@@ -173,7 +170,6 @@
     </section>
   }
 
-  <!-- HIBAJEGYEK LISTÁJA -->
 
   <section class="manage-panel">
 
@@ -253,6 +249,7 @@
 
                 <td>
                   <div class="manage-row-actions">
+
                     <button
                       type="button"
                       (click)="viewTicket(ticket)">
@@ -262,8 +259,19 @@
                     @if (canEditTicket(ticket)) {
                       <button
                         type="button"
+                        [disabled]="saving()"
                         (click)="startEdit(ticket)">
                         Szerkesztés
+                      </button>
+                    }
+
+                    @if (isAdmin()) {
+                      <button
+                        type="button"
+                        class="ticket-delete-btn"
+                        [disabled]="saving()"
+                        (click)="deleteTicket(ticket)">
+                        Törlés
                       </button>
                     }
 
@@ -275,7 +283,9 @@
                         {{ statusActionLabel(ticket) }}
                       </button>
                     }
+
                   </div>
+
 
                   @if (canAssign(ticket)) {
                     <label class="ticket-assign">
@@ -297,6 +307,7 @@
                       </select>
                     </label>
                   }
+
                 </td>
               </tr>
             } @empty {

@@ -35,6 +35,7 @@ import { CategoryService } from '../../services/category.service';
 import { TicketService } from '../../services/ticket.service';
 import { UserService } from '../../services/user.service';
 import { apiErrorMessage } from '../shared/api-error'
+import { HttpErrorResponse } from '@angular/common/http';
 
 @Component({
   selector: 'app-tickets',
@@ -175,11 +176,17 @@ export class TicketsPage implements OnInit {
   canEditTicket(ticket: Ticket): boolean {
     const user = this.auth.user();
 
-    if (!user || ticket.status !== 'NEW') {
+    if (!user) {
       return false;
     }
 
-    return user.role === 'ADMIN' ||
+    // Admin minden nem lezárt hibajegyet szerkeszthet.
+    if (user.role === 'ADMIN') {
+      return ticket.status !== 'CLOSED';
+    }
+
+    // A felhasználó csak a saját, NEW állapotú hibajegyét szerkesztheti.
+    return ticket.status === 'NEW' &&
       ticket.createdBy === user.id;
   }
 
@@ -450,4 +457,45 @@ export class TicketsPage implements OnInit {
         }
       });
   }
+
+  // ==================================
+  // HIBAJEGY TÖRLÉSE
+  // ==================================
+
+  deleteTicket(ticket: Ticket): void {
+    if (!this.isAdmin() || this.saving()) {
+      return;
+    }
+
+    const confirmed = window.confirm(
+      `Biztosan törölni szeretnéd a(z) #${ticket.id} hibajegyet?`
+    );
+
+    if (!confirmed) {
+      return;
+    }
+
+    this.saving.set(true);
+    this.error.set('');
+    this.success.set('');
+
+    this.ticketService.delete(ticket.id)
+      .pipe(finalize(() => this.saving.set(false)))
+      .subscribe({
+        next: () => {
+          this.selectedTicket.set(null);
+
+          this.success.set(
+            `A(z) #${ticket.id} hibajegy sikeresen törölve.`
+          );
+
+          this.loadData();
+        },
+        error: (error: HttpErrorResponse) => {
+          this.error.set(apiErrorMessage(error));
+        }
+      });
+  }
+
+
 }

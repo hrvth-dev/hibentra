@@ -71,4 +71,9 @@ export class TicketService {
       priority
     });
   }
+
+delete(id: number) {
+  return this.http.delete(`${this.api}/${id}`);
+}
+
 }
