@@ -31,6 +31,6 @@ router.delete("/:id", authorizeRoles("ADMIN"), controller.deactivateRoom);
 // GET /api/rooms/:id/qrcode
 // Csak adminisztrátor generálhat QR-kódot.
 
-router.get("/:id/qrcode", authorizeRoles("ADMIN"), roomQrController.getRoomQRCode);
+router.get("/:id/qrcode", roomQrController.getRoomQRCode);
 
 module.exports = router;
